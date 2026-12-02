@@ -31,7 +31,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 import static me.imdanix.things.utils.Utils.clr;
-import static me.imdanix.things.utils.Utils.getDouble;
 
 public class BastardCommand extends ConfigurableCommand {
     private List<String> commands, location;
@@ -86,7 +85,12 @@ public class BastardCommand extends ConfigurableCommand {
                 failed(sender, FailInfo.NO_PERMISSION);
                 return;
             }
-            double hours = getDouble(args[1], false);
+            int hours;
+            try {
+                hours = Integer.parseInt(args[1]);
+            } catch (NumberFormatException e) {
+                hours = 0;
+            }
             if (hours <= 0) {
                 sender.sendMessage(clr("&a/bastard <игрок> <часы> [причина] &7 - Выдать &eигроку&7 бастарда на некоторое &eвремя&f."));
                 return;
@@ -94,20 +98,24 @@ public class BastardCommand extends ConfigurableCommand {
             Player p = Bukkit.getPlayerExact(args[0]);
             if (p == null)
                 sender.sendMessage(clr("&cПредупреждение>&f Данный игрок в настоящее время оффлайн."));
-            final String name = p == null ? args[0] : p.getName();
-            commands.forEach(c -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("{player}", name).replace("{hours}", hours + "")));
+            String name = p == null ? args[0] : p.getName();
+            String hoursText = Integer.toString(hours);
+            commands.forEach(c -> Bukkit.dispatchCommand(
+                    Bukkit.getConsoleSender(),
+                    c.replace("{player}", name).replace("{hours}", hoursText)
+            ));
             if (args.length == 2) {
                 if (!broadcast.isEmpty())
                     Utils.broadcast(broadcast
                             .replace("{player}", name)
-                            .replace("{hours}", hours + ""));
+                            .replace("{hours}", hoursText));
             } else {
                 args[0] = "";
                 args[1] = "";
                 if (!broadcastReason.isEmpty())
                     Utils.broadcast(broadcastReason
                             .replace("{player}", name)
-                            .replace("{hours}", hours + "")
+                            .replace("{hours}", hoursText)
                             .replace("{reason}", clr(String.join(" ", args).substring(2))));
             }
         }
