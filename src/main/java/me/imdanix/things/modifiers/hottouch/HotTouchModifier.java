@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers.hottouch;
 
+import me.imdanix.things.configuration.Configurable;
 import me.imdanix.things.events.PlayerDamageEntityEvent;
 import me.imdanix.things.modifiers.Modifier;
 import me.imdanix.things.modifiers.Scalable;
@@ -28,34 +29,27 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import static me.imdanix.things.utils.Utils.*;
 
 public class HotTouchModifier extends Modifier implements Scalable {
-    private final Map<Integer, Double> fortuneChances;
     private String modifier, replacedModifier;
     private int fireMobs;
     private boolean percentUsage;
 
     public HotTouchModifier() {
         super("hot_touch");
-        fortuneChances = new HashMap<>();
     }
 
     @Override
-    public void loadModifier(ConfigurationSection cfg) {
+    public void loadModifier(@NotNull ConfigurationSection cfg) {
         this.modifier = clr(cfg.getString("modifier"));
         this.replacedModifier = this.modifier.replace("{chance}", "%");
         this.fireMobs = cfg.getInt("fire_mobs");
         this.percentUsage = cfg.getBoolean("percent_usage");
-        HotItem.generateItems(cfg.getConfigurationSection("blocks"));
-        calculateFortune(cfg.getInt("precalculate_fortune"), 1);
+        HotItem.generateItems(Configurable.section(cfg, "blocks"));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -76,98 +70,37 @@ public class HotTouchModifier extends Modifier implements Scalable {
         if (line > -1) {
             HotItem item = HotItem.getHotItem(block.getType());
             if (item != null) {
-                if (percentUsage && getDouble(is.getItemMeta().getLore().get(line), true) < Rnd.nextDouble() * 100)
+                if (percentUsage && getDouble(getLore(is).get(line), true) < Rnd.nextDouble() * 100)
                     return;
                 ItemStack drop = item.generateItem();
                 e.setDropItems(false);
                 if (item.isFortuneAffects())
-                    drop.setAmount(fortunedAmount(drop.getAmount(), is.getEnchantmentLevel(Enchantment.LOOT_BONUS_BLOCKS)));
+                    drop.setAmount(fortunedAmount(drop.getAmount(), is.getEnchantmentLevel(Enchantment.FORTUNE)));
                 block.getWorld().dropItem(block.getLocation().add(0.5, 0.5, 0.5), drop);
             }
         }
     }
 
     @Override
-    public int modifierLine(ItemStack item) {
-        if (item == null)
-            return -1;
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.hasLore())
-            return -1;
-        if (percentUsage) {
-            int line = 0;
-            for (String lineStr : meta.getLore()) {
-                if (lineStr.replaceAll(PERCENT_PATTERN.pattern(), "").equals(replacedModifier))
-                    return line;
-                line++;
-            }
-        } else {
-            for (String line : meta.getLore())
-                if (line.equals(modifier))
-                    return 0;
-        }
-        return -1;
+    public int modifierLine(@Nullable ItemStack item) {
+        return percentUsage ? findPercentLine(item, replacedModifier) : findLine(item, modifier);
     }
 
     @Override
-    public void setupItem(ItemStack item) {
-        ItemMeta meta = item.getItemMeta();
-        List<String> lore = meta.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier.replace("{chance}", "100%"));
-        meta.setLore(lore);
-        item.setItemMeta(meta);
+    public void setupItem(@NotNull ItemStack item) {
+        addLore(item, modifier.replace("{chance}", "100%"));
     }
 
     @Override
-    public void setupItem(ItemStack item, double percent) {
-        ItemMeta meta = item.getItemMeta();
-        List<String> lore = meta.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier.replace("{chance}", percent + "%"));
-        meta.setLore(lore);
-        item.setItemMeta(meta);
+    public @NotNull ItemStack setupItem(@NotNull ItemStack item, double percent) {
+        addLore(item, modifier.replace("{chance}", percent + "%"));
+        return item;
     }
 
-    /**
-     * Get chance by level or calculate it
-     *
-     * @param lvl Level to check
-     * @return Chance
-     */
-    private double getChance(int lvl) {
-        Double chance = fortuneChances.get(lvl);
-        if (chance == null || chance == 0) {
-            calculateFortune(lvl, 1);
-            chance = fortuneChances.get(lvl);
-        }
-        return chance;
-    }
-
-    /**
-     * Precalculate chances for fortune
-     *
-     * @param max Where to stop
-     * @param now Start of calculating(min 1)
-     */
-    private void calculateFortune(int max, int now) {
-        for (int i = now; i <= max; i++) {
-            double res = 1 / (i + 2) + (i + 1) / 2;
-            fortuneChances.put(i, res);
-        }
-    }
-
-    private int fortunedAmount(int amount, int lvl) {
-        if (lvl == 0)
+    private static int fortunedAmount(int amount, int level) {
+        if (level <= 0)
             return amount;
-        double chance = getChance(lvl);
-        for (; chance > 1; --chance)
-            amount += amount;
-        if (chance > 0)
-            if (chance > Rnd.nextDouble())
-                amount += amount;
-        return amount > 0 ? amount : 1;
+        int bonus = Math.max(0, Rnd.nextInt(level + 2) - 1);
+        return amount * (bonus + 1);
     }
 }

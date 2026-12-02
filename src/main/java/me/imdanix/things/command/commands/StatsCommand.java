@@ -24,11 +24,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 import static me.imdanix.things.utils.Utils.clr;
-import static me.imdanix.things.utils.Utils.isConsole;
 
 public class StatsCommand extends ConfigurableCommand {
     private List<String> stats;
@@ -38,7 +38,7 @@ public class StatsCommand extends ConfigurableCommand {
     }
 
     @Override
-    public void load(ConfigurationSection cfg) {
+    public void load(@NotNull ConfigurationSection cfg) {
         this.stats = clr(cfg.getStringList("list"));
     }
 
@@ -49,18 +49,17 @@ public class StatsCommand extends ConfigurableCommand {
             return;
         }
         if (args.length == 0) {
-            if (isConsole(sender)) {
+            if (!(sender instanceof Player p)) {
                 failed(sender, FailInfo.NO_CONSOLE);
                 return;
             }
-            Player p = (Player) sender;
             stats.forEach(l -> sender.sendMessage(Hooks.PAPI_HOOK.setPlaceholders(p, l)));
         } else {
             if (!sender.hasPermission("danithings.command.stats.other")) {
                 failed(sender, FailInfo.NO_PERMISSION);
                 return;
             }
-            Player p = Bukkit.getPlayer(args[0]);
+            Player p = Bukkit.getPlayerExact(args[0]);
             if (p == null) {
                 failed(sender, FailInfo.OFFLINE_PLAYER);
                 return;

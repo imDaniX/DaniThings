@@ -19,8 +19,7 @@ package me.imdanix.things.command.commands;
 
 import me.imdanix.things.command.Command;
 import me.imdanix.things.command.FailInfo;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.TextComponent;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
@@ -30,7 +29,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 import static me.imdanix.things.utils.Utils.clr;
-import static me.imdanix.things.utils.Utils.isConsole;
 
 public class GetuuidCommand extends Command {
     public GetuuidCommand() {
@@ -47,17 +45,14 @@ public class GetuuidCommand extends Command {
             return;
         }
         String id = getUUID(args[0]).toString();
-        if (isConsole(sender))
-            sender.sendMessage(id);
-        else {
+        if (sender instanceof Player) {
             sender.sendMessage(clr("&bGetUUID> &fНажмите &eшифт+лкм&f по надписи ниже, чтобы ввести её в чат"));
-            BaseComponent text = new TextComponent(id);
-            text.setInsertion(id);
-            sender.spigot().sendMessage(text);
+            sender.sendMessage(Component.text(id).insertion(id));
+        } else {
+            sender.sendMessage(id);
         }
     }
 
-    @SuppressWarnings("deprecation")
     private static UUID getUUID(String p) {
         Player player = Bukkit.getServer().getPlayer(p);
         if (player == null) {

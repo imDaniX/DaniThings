@@ -24,6 +24,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.permissions.Permissible;
+import org.jetbrains.annotations.NotNull;
 
 public class Bastard extends ConfigurableListener {
     private boolean enabled;
@@ -35,7 +36,7 @@ public class Bastard extends ConfigurableListener {
     }
 
     @Override
-    public void load(ConfigurationSection cfg) {
+    public void load(@NotNull ConfigurationSection cfg) {
         init(cfg.getBoolean("enabled"), cfg.getBoolean("ignore_cancelled"), cfg.getDouble("damage_multiplier"), cfg.getDouble("weakness_multiplier"));
     }
 

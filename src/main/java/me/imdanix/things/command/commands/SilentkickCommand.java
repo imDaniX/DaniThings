@@ -19,10 +19,13 @@ package me.imdanix.things.command.commands;
 
 import me.imdanix.things.command.Command;
 import me.imdanix.things.command.FailInfo;
-import me.imdanix.things.utils.Utils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+
+import java.util.Arrays;
 
 public class SilentkickCommand extends Command {
     public SilentkickCommand() {
@@ -42,11 +45,9 @@ public class SilentkickCommand extends Command {
         for (Player pl : Bukkit.getOnlinePlayers()) {
             if (pl.getName().equalsIgnoreCase(args[0])) {
                 if (args.length > 1) {
-                    StringBuilder reason = new StringBuilder();
-                    for (int i = 1; i < args.length; i++)
-                        reason.append(args[i]);
-                    pl.kickPlayer(Utils.clr(reason.toString()));
-                } else pl.kickPlayer("");
+                    String reason = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+                    pl.kick(LegacyComponentSerializer.legacyAmpersand().deserialize(reason));
+                } else pl.kick(Component.empty());
                 return;
             }
         }

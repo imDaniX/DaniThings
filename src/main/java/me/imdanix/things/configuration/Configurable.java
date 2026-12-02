@@ -18,13 +18,13 @@
 package me.imdanix.things.configuration;
 
 import org.bukkit.configuration.ConfigurationSection;
+import org.jetbrains.annotations.NotNull;
 
 public interface Configurable {
-    // Preload before init, also used for reload
-    void load(ConfigurationSection cfg);
+    void load(@NotNull ConfigurationSection cfg);
 
-    static ConfigurationSection section(ConfigurationSection cfg, String path) {
-        return cfg.isConfigurationSection(path) ?
-                cfg.getConfigurationSection(path) : cfg.createSection(path);
+    static @NotNull ConfigurationSection section(@NotNull ConfigurationSection cfg, @NotNull String path) {
+        ConfigurationSection section = cfg.getConfigurationSection(path);
+        return section != null ? section : cfg.createSection(path);
     }
 }

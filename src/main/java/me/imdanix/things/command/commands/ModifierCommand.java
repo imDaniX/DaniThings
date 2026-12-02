@@ -21,7 +21,6 @@ import me.imdanix.things.command.Command;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.modifiers.Modifier;
 import me.imdanix.things.modifiers.Scalable;
-import me.imdanix.things.utils.Utils;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -40,7 +39,7 @@ public class ModifierCommand extends Command {
             failed(sender, FailInfo.NO_PERMISSION);
             return;
         }
-        if (Utils.isConsole(sender)) {
+        if (!(sender instanceof Player player)) {
             failed(sender, FailInfo.NO_CONSOLE);
             return;
         }
@@ -49,14 +48,18 @@ public class ModifierCommand extends Command {
             sender.sendMessage(clr("&aСписок модификаторов:&f ") + String.join(", ", Modifier.modifiers.keySet()));
             return;
         }
-        ItemStack item = ((Player) sender).getInventory().getItemInMainHand();
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (item.getType().isAir()) {
+            failed(sender, FailInfo.EMPTY_HAND);
+            return;
+        }
         Modifier mod = Modifier.modifiers.get(args[0].toLowerCase());
         if (mod == null) {
             failed(sender, FailInfo.WRONG_ARG);
             return;
         }
         if (args.length >= 2 && mod instanceof Scalable scalable)
-            scalable.setupItem(item, getDouble(args[1], false));
+            player.getInventory().setItemInMainHand(scalable.setupItem(item, getDouble(args[1], false)));
         else
             mod.setupItem(item);
     }

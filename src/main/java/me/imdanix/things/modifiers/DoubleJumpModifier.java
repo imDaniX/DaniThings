@@ -24,40 +24,39 @@ import org.bukkit.Particle;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
+import static me.imdanix.things.utils.Utils.addLore;
 import static me.imdanix.things.utils.Utils.clr;
 
 public class DoubleJumpModifier extends Modifier {
     private static final PotionEffect SPEED = new PotionEffect(PotionEffectType.SPEED, 40, 2);
-    private static final PotionEffect JUMP = new PotionEffect(PotionEffectType.JUMP, 60, 3, true);
+    private static final PotionEffect JUMP = new PotionEffect(PotionEffectType.JUMP_BOOST, 60, 3, true);
     private static final Vector Y_VECTOR = new Vector(0, 0.8, 0);
     private final Set<UUID> wearing;
+    private final Map<UUID, Long> lastJumps = new HashMap<>();
     private String modifier;
 
     public DoubleJumpModifier() {
         super("double_jump");
         wearing = new HashSet<>();
         Bukkit.getScheduler().scheduleSyncRepeatingTask(DaniThings.PLUGIN, () -> {
+            if (!isEnabled()) return;
             Iterator<UUID> iter = wearing.iterator();
             while (iter.hasNext()) {
                 Player player = Bukkit.getPlayer(iter.next());
-                if (player == null) continue;
-                ItemStack boots;
-                if ((boots = player.getInventory().getBoots()) == null || modifierLine(boots) < 0) {
+                if (player == null || modifierLine(player.getInventory().getBoots()) < 0) {
                     iter.remove();
                     continue;
                 }
@@ -66,12 +65,28 @@ public class DoubleJumpModifier extends Modifier {
         }, 40, 40);
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler
     public void onWear(PlayerArmorChangeEvent event) {
-        if (event.getSlotType() != PlayerArmorChangeEvent.SlotType.FEET || event.getNewItem() == null) return;
-        if (modifierLine(event.getNewItem()) > -1)
-            wearing.add(event.getPlayer().getUniqueId());
-        else wearing.remove(event.getPlayer().getUniqueId());
+        if (event.getSlot() != EquipmentSlot.FEET) return;
+        updateWearing(event.getPlayer(), event.getNewItem());
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        updateWearing(player, player.getInventory().getBoots());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        wearing.remove(event.getPlayer().getUniqueId());
+        lastJumps.remove(event.getPlayer().getUniqueId());
+    }
+
+    private void updateWearing(Player player, ItemStack boots) {
+        if (modifierLine(boots) > -1)
+            wearing.add(player.getUniqueId());
+        else wearing.remove(player.getUniqueId());
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -86,40 +101,26 @@ public class DoubleJumpModifier extends Modifier {
     }
 
     private boolean checkDelay(Player player) {
-        if (player.hasMetadata("dt-jump-delay")) {
-            if (System.currentTimeMillis() - player.getMetadata("dt-jump-delay").get(0).asLong() <= 2000)
-                return false;
-        }
-        player.setMetadata("dt-jump-delay", new FixedMetadataValue(DaniThings.PLUGIN, System.currentTimeMillis()));
+        long now = System.currentTimeMillis();
+        Long last = lastJumps.get(player.getUniqueId());
+        if (last != null && now - last <= 2000)
+            return false;
+        lastJumps.put(player.getUniqueId(), now);
         return true;
     }
 
     @Override
-    public void loadModifier(ConfigurationSection cfg) {
+    public void loadModifier(@NotNull ConfigurationSection cfg) {
         modifier = clr(cfg.getString("modifier"));
     }
 
     @Override
-    public int modifierLine(ItemStack item) {
-        if (item == null)
-            return -1;
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.hasLore())
-            return -1;
-        for (String line : meta.getLore())
-            if (line.equals(modifier))
-                return 0;
-        return -1;
+    public int modifierLine(@Nullable ItemStack item) {
+        return findLine(item, modifier);
     }
 
     @Override
-    public void setupItem(ItemStack item) {
-        ItemMeta im = item.getItemMeta();
-        List<String> lore = im.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier);
-        im.setLore(lore);
-        item.setItemMeta(im);
+    public void setupItem(@NotNull ItemStack item) {
+        addLore(item, modifier);
     }
 }

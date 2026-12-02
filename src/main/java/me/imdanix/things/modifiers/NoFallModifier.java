@@ -25,10 +25,8 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.meta.ItemMeta;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import static me.imdanix.things.utils.Utils.*;
 
@@ -42,7 +40,7 @@ public class NoFallModifier extends Modifier implements Scalable {
     }
 
     @Override
-    public void loadModifier(ConfigurationSection cfg) {
+    public void loadModifier(@NotNull ConfigurationSection cfg) {
         this.modifier = clr(cfg.getString("modifier"));
         this.replacedModifier = modifier.replace("{value}", "%");
         this.slot = EquipmentSlot.valueOf(cfg.getString("slot", "FEET").toUpperCase());
@@ -65,57 +63,28 @@ public class NoFallModifier extends Modifier implements Scalable {
             default -> null;
         };
         int line = modifierLine(item);
-        if (line > -1) {
-            if (percentUsage) {
-                double value = 100 - getDouble(item.getItemMeta().getLore().get(line), true);
-                if (value != 0)
-                    e.setDamage(e.getDamage() * (value / 100));
-            }
+        if (line < 0) return;
+        if (percentUsage) {
+            double reduction = getDouble(getLore(item).get(line), true);
+            e.setDamage(e.getDamage() * Math.max(0, 100 - reduction) / 100);
+        } else {
             e.setDamage(0);
         }
     }
 
     @Override
-    public int modifierLine(ItemStack item) {
-        if (item == null)
-            return -1;
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.hasLore())
-            return -1;
-        if (percentUsage) {
-            int line = 0;
-            for (String lineStr : meta.getLore()) {
-                if (lineStr.replaceAll(PERCENT_PATTERN.pattern(), "").equals(replacedModifier))
-                    return line;
-                line++;
-            }
-        } else {
-            for (String line : meta.getLore())
-                if (line.equals(modifier))
-                    return 0;
-        }
-        return -1;
+    public int modifierLine(@Nullable ItemStack item) {
+        return percentUsage ? findPercentLine(item, replacedModifier) : findLine(item, modifier);
     }
 
     @Override
-    public void setupItem(ItemStack item) {
-        ItemMeta im = item.getItemMeta();
-        List<String> lore = im.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier.replace("{value}", "100%"));
-        im.setLore(lore);
-        item.setItemMeta(im);
+    public void setupItem(@NotNull ItemStack item) {
+        addLore(item, modifier.replace("{value}", "100%"));
     }
 
     @Override
-    public void setupItem(ItemStack item, double percent) {
-        ItemMeta im = item.getItemMeta();
-        List<String> lore = im.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier.replace("{value}", percent + "%"));
-        im.setLore(lore);
-        item.setItemMeta(im);
+    public @NotNull ItemStack setupItem(@NotNull ItemStack item, double percent) {
+        addLore(item, modifier.replace("{value}", percent + "%"));
+        return item;
     }
 }

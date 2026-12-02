@@ -22,8 +22,10 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
 
 public class SimpleConfiguration {
     private final Map<String, Configurable> configurableObjects;
@@ -38,25 +40,18 @@ public class SimpleConfiguration {
     public SimpleConfiguration(String name, boolean resource) {
         configurableObjects = new HashMap<>();
         file = new File(DaniThings.PLUGIN.getDataFolder(), name + ".yml");
-        file.getParentFile().mkdirs();
         if (!file.exists()) {
-            if (resource)
+            if (resource) {
                 DaniThings.PLUGIN.saveResource(name + ".yml", false);
-            else
+            } else {
                 try {
-                    file.createNewFile();
-                } catch (IOException ignored) {
+                    Files.createDirectories(file.getParentFile().toPath());
+                    Files.createFile(file.toPath());
+                } catch (IOException e) {
+                    DaniThings.PLUGIN.getLogger().log(Level.SEVERE, "Failed to create " + file, e);
                 }
+            }
         }
-        yml = YamlConfiguration.loadConfiguration(file);
-    }
-
-    public SimpleConfiguration(File file, boolean resource) {
-        configurableObjects = new HashMap<>();
-        this.file = file;
-        this.file.getParentFile().mkdirs();
-        if (resource && !this.file.exists())
-            DaniThings.PLUGIN.saveResource(file.getName() + ".yml", false);
         yml = YamlConfiguration.loadConfiguration(file);
     }
 
@@ -68,7 +63,7 @@ public class SimpleConfiguration {
         try {
             yml.save(file);
         } catch (IOException e) {
-            e.printStackTrace();
+            DaniThings.PLUGIN.getLogger().log(Level.SEVERE, "Failed to save " + file, e);
         }
     }
 
@@ -77,7 +72,7 @@ public class SimpleConfiguration {
             yml = YamlConfiguration.loadConfiguration(file);
             loadConfigurables();
         } catch (Exception e) {
-            e.printStackTrace();
+            DaniThings.PLUGIN.getLogger().log(Level.SEVERE, "Failed to reload " + file, e);
         }
     }
 
@@ -86,11 +81,7 @@ public class SimpleConfiguration {
     }
 
     public void loadConfigurables() {
-        for (String id : configurableObjects.keySet()) {
-            if (!yml.isConfigurationSection(id))
-                yml.createSection(id);
-            configurableObjects.get(id).load(yml.getConfigurationSection(id));
-        }
+        configurableObjects.forEach((id, configurable) -> configurable.load(Configurable.section(yml, id)));
     }
 
 }

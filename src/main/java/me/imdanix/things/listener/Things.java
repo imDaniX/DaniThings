@@ -17,66 +17,49 @@
 
 package me.imdanix.things.listener;
 
-import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.ConfigurableListener;
 import me.imdanix.things.events.PlayerDamageEntityEvent;
 import me.imdanix.things.utils.Rnd;
 import me.imdanix.things.utils.Utils;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
-import org.bukkit.Statistic;
-import org.bukkit.Tag;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Firework;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Monster;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.Silverfish;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityExplodeEvent;
-import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.vehicle.VehicleExitEvent;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.NotNull;
+
+import java.net.InetSocketAddress;
 
 public class Things extends ConfigurableListener {
-    private boolean ghostBlocks, teleportDupe, fireworkDamage, enderCrystalExplode, pvpStatistic,
-            overEnchant, overEnchantStopper, overEnchantSilverfish, colorRename, shelvesDrop, minecartDrop,
-            protectStands, protectFrames;
+    private boolean fireworkDamage, pvpStatistic, overEnchant, overEnchantStopper, overEnchantSilverfish,
+            colorRename, minecartDrop, protectStands, protectFrames;
 
     public Things() {
         super("things");
     }
 
     @Override
-    public void load(ConfigurationSection cfg) {
-        ghostBlocks = cfg.getBoolean("ghost_blocks", false);
-        teleportDupe = cfg.getBoolean("teleport_dupe", true);
+    public void load(@NotNull ConfigurationSection cfg) {
         fireworkDamage = cfg.getBoolean("firework_damage", true);
-        enderCrystalExplode = cfg.getBoolean("endercrystal_block_damage", false);
         pvpStatistic = cfg.getBoolean("pvp_statistic", true);
         overEnchant = cfg.getBoolean("over_enchant", true);
         overEnchantStopper = cfg.getBoolean("over_enchant_stopper", true);
         overEnchantSilverfish = cfg.getBoolean("over_enchant_silverfish", true);
         colorRename = cfg.getBoolean("disallow_colored_rename", false);
-        shelvesDrop = cfg.getBoolean("shelves_drop", false);
         minecartDrop = cfg.getBoolean("minecart_drop", false);
         protectFrames = cfg.getBoolean("protect_frames", true);
         protectStands = cfg.getBoolean("protect_stands", true);
@@ -92,38 +75,17 @@ public class Things extends ConfigurableListener {
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    public void onBreak(BlockBreakEvent e) {
-        if (e.isCancelled() || !shelvesDrop || e.getBlock().getType() != Material.BOOKSHELF || !e.isDropItems()) return;
-        e.setDropItems(false);
-        Location loc = e.getBlock().getLocation();
-        loc.getWorld().dropItemNaturally(loc, new ItemStack(Material.BOOKSHELF));
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void onBlockBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
-        if (ghostBlocks)
-            Bukkit.getScheduler().runTaskLater(DaniThings.PLUGIN, () -> event.getPlayer().sendBlockChange(block.getLocation(), block.getBlockData()), 3);
-
         ItemStack item = event.getPlayer().getInventory().getItemInMainHand();
-        if (overEnchantStopper && Utils.checkEnchant(item, Enchantment.DIG_SPEED, 5)) {
+        if (overEnchantStopper && Utils.checkEnchant(item, Enchantment.EFFICIENCY, 5)) {
             if (Tag.SHULKER_BOXES.isTagged(block.getType()) || Rnd.nextDouble() > 0.05) return;
             event.setDropItems(false);
             Location loc = event.getBlock().getLocation();
             if (overEnchantSilverfish && Rnd.nextDouble() > 0.9) loc.getWorld().spawn(loc, Silverfish.class);
             loc.getWorld().playSound(loc, Sound.ENTITY_GHAST_DEATH, SoundCategory.BLOCKS, 0.2f, 1);
-            loc.getWorld().spawnParticle(Particle.SMOKE_LARGE, loc, 6, 0.3, 0.3, 0.3, 0.04);
+            loc.getWorld().spawnParticle(Particle.LARGE_SMOKE, loc, 6, 0.3, 0.3, 0.3, 0.04);
         }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onEntityTeleport(EntityTeleportEvent event) {
-        if (!teleportDupe)
-            return;
-        Entity ent = event.getEntity();
-        if (ent.getType() != EntityType.PLAYER && ent instanceof InventoryHolder &&
-                ent instanceof LivingEntity && ((LivingEntity) ent).getHealth() > 4)
-            event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -143,29 +105,33 @@ public class Things extends ConfigurableListener {
         ItemStack result = event.getResult();
         if (item1 == null || result == null) return;
 
-        if (!colorRename && item1.getItemMeta().hasDisplayName()) {
-            String name = item1.getItemMeta().getDisplayName();
-            if (name.startsWith("§")) {
-                ItemMeta meta = result.getItemMeta();
-                meta.setDisplayName(name);
-                result.setItemMeta(meta);
-            }
+        Component name = item1.getItemMeta().displayName();
+        if (!colorRename && name != null && LegacyComponentSerializer.legacySection().serialize(name).startsWith("§")) {
+            ItemMeta meta = result.getItemMeta();
+            meta.displayName(name);
+            result.setItemMeta(meta);
         }
 
         ItemStack item2 = event.getInventory().getItem(1);
         if (overEnchant && item2 != null && item2.getType() == Material.ENCHANTED_BOOK) {
             EnchantmentStorageMeta book = (EnchantmentStorageMeta) item2.getItemMeta();
-            if (book.hasLore() && book.getLore().contains("§7Неразрушимость")) {
-                if (result.getType() == Material.AIR)
+            if (Utils.getLore(book).contains("§7Неразрушимость")) {
+                if (result.getType().isAir()) {
                     result = item1.clone();
+                    if (event.getView().getRepairCost() <= 0)
+                        event.getView().setRepairCost(1);
+                }
                 ItemMeta temp = result.getItemMeta();
                 temp.setUnbreakable(!temp.isUnbreakable());
                 result.setItemMeta(temp);
             }
-            if (Utils.checkEnchant(book, Enchantment.DIG_SPEED, 5))
-                result.addUnsafeEnchantment(Enchantment.DIG_SPEED, book.getStoredEnchantLevel(Enchantment.DIG_SPEED));
-            if (Utils.checkEnchant(book, Enchantment.LOOT_BONUS_BLOCKS, 3))
-                result.addUnsafeEnchantment(Enchantment.LOOT_BONUS_BLOCKS, book.getStoredEnchantLevel(Enchantment.LOOT_BONUS_BLOCKS));
+            if (!result.getType().isAir()) {
+                if (Utils.checkEnchant(book, Enchantment.EFFICIENCY, 5))
+                    result.addUnsafeEnchantment(Enchantment.EFFICIENCY, book.getStoredEnchantLevel(Enchantment.EFFICIENCY));
+                if (Utils.checkEnchant(book, Enchantment.FORTUNE, 3))
+                    result.addUnsafeEnchantment(Enchantment.FORTUNE, book.getStoredEnchantLevel(Enchantment.FORTUNE));
+            }
+            event.setResult(result);
         }
     }
 
@@ -174,17 +140,16 @@ public class Things extends ConfigurableListener {
         if (!pvpStatistic) return;
         Player p = e.getEntity();
         Player killer = p.getKiller();
-        if (killer != null && killer.getAddress().getHostName().equals(p.getAddress().getHostName())) {
+        if (killer == null) return;
+        InetSocketAddress killerAddress = killer.getAddress();
+        InetSocketAddress victimAddress = p.getAddress();
+        if (
+                killerAddress != null && victimAddress != null &&
+                killerAddress.getAddress().equals(victimAddress.getAddress())
+        ) {
             int kills = killer.getStatistic(Statistic.PLAYER_KILLS);
             killer.setStatistic(Statistic.PLAYER_KILLS, kills > 1 ? kills - 2 : 0);
         }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onEntityExplode(EntityExplodeEvent e) {
-        if (!enderCrystalExplode) return;
-        if (e.getEntityType() == EntityType.ENDER_CRYSTAL)
-            e.blockList().clear();
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -202,11 +167,11 @@ public class Things extends ConfigurableListener {
     @EventHandler(ignoreCancelled = true)
     public void onHangingDestroy(HangingBreakByEntityEvent event) {
         if (!protectFrames) return;
-        if (event.getRemover() == null || event.getRemover().getType() != EntityType.PLAYER)
+        if (event.getRemover().getType() != EntityType.PLAYER)
             event.setCancelled(true);
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent e) {
         if (e.getDamager() instanceof Player && e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
             PlayerDamageEntityEvent pE = new PlayerDamageEntityEvent((Player) e.getDamager(), e.getEntity(), e.getDamage(), e.isCancelled());

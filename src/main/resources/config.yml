@@ -23,14 +23,8 @@ commands:
     broadcast_reason: '&cНаказание>&f Игрок &e{player}&f стал бастардом на &e{hours} часов&f по причине:&e {reason}'
 
 things:
-  # Fixing ghost blocks for fast breaking
-  ghost_blocks: true
-  # Cancels teleportation between world for entities with inventory (zombie, horse etc.)
-  teleport_dupe: true
   # Cancels damage by firework - some players are using it for kill mobs and players
   firework_damage: true
-  # Cancels block destruction caused by endercrystals
-  endercrystal_explode: true
   # Cancels increasing of pvp statistic if player was killed by player with same Ip-address
   pvp_statistic: true
   # Bastard system for punishing player. Bastard is player with danithings.bastard.player; ignorable with danithings.bastard.exempt
@@ -42,20 +36,32 @@ things:
     weakness_multiplier: 0.4
     # ignore_cancelled - damage will be dealt to bastard even if event was cancelled(WG regions, marriages etc.)
     ignore_cancelled: true
-  # TODO
+  # Anvil: books with Efficiency above V or Fortune above III apply their full level,
+  # books with '&7Неразрушимость' lore toggle the item's unbreakable state
   over_enchant: true
+  # Tools with Efficiency above V have a 5% chance to destroy the drops of a mined block (except shulker boxes)
   over_enchant_stopper: true
+  # When over_enchant_stopper triggers, 10% chance to spawn a silverfish
   over_enchant_silverfish: true
+  # If false, an item with a colored name keeps that name when renamed in an anvil
   disallow_colored_rename: false
-  shelves_drop: true
+  # Place dead brain corals on end stone in newly generated End chunks
   end_corals: false
+  # Remove the minecart when a player leaves it and give it back as an item
   minecart_drop: false
+  # Armor stands are immune to explosions and projectiles
   protect_stands: true
+  # Item frames and paintings can be broken only by players
   protect_frames: true
+  # Ender dragon egg drop on every dragon kill, placed at 0, 100, 0 ten seconds after the death
   dragon_egg:
+    # chance - chance of the egg to appear; 1.0 - always, 0.0 - never
     chance: 0.1
+    # fail - message to players in the End world when the egg didn't appear
     fail: '&8 > &fЯйцо дракона не выпало..'
+    # success - broadcast when the egg appeared
     success: '&8 > &fВыпало яйцо дракона!'
+  # Per-world explosion tweaks; 'default' is used for worlds that are not listed
   better-explosion:
     default:
       # Enable modification in this world?
@@ -74,58 +80,32 @@ things:
       damage: true
       # Modify amount of damage
       damage-modifier: 1
+    # World name, missing options use the defaults above
     world:
       enable: false
       destroy-modifier: 1.5
       destroy-height: 30
       damage-modifier: 0.8
     world_nether:
-      enable: true
+      enable: false
       allow-blocks: false
       destroy-height: 40
 
 hardmode:
+  # Launching a firework while gliding requires flint and steel in the other hand, which loses durability on every try
   elytras:
     enabled: true
     # chance - chance of successful launch; 1.0 - always, 0.0 - never
     chance: 0.5
-    # cooldown - cooldown between tries
+    # cooldown - cooldown between tries in milliseconds
     cooldown: 40000
+    # messages - use {cooldown} for seconds left in failed_cooldown
     messages:
       failed_flint: '&8(&4&l!&8) &fДля полета вам нужно держать &cзажигалку&f в другой руке!'
       failed_chance: '&8(&4&l!&8) &fФейерверк &cвзорвался&f в вашей руке!'
       failed_cooldown: '&8(&4&l!&8) &fПодождите, пока зажигалка остынет! &c({cooldown} с.)'
-  fishing:
-    antiafk:
-      enabled: true
-      bad_blocks:
-        - CHEST
-        - TRAPPED_CHEST
-        - BLACK_SHULKER_BOX
-        - BLUE_SHULKER_BOX
-        - BROWN_SHULKER_BOX
-        - CYAN_SHULKER_BOX
-        - GRAY_SHULKER_BOX
-        - GREEN_SHULKER_BOX
-        - LIGHT_BLUE_SHULKER_BOX
-        - LIGHT_GRAY_SHULKER_BOX
-        - LIME_SHULKER_BOX
-        - MAGENTA_SHULKER_BOX
-        - ORANGE_SHULKER_BOX
-        - PINK_SHULKER_BOX
-        - PURPLE_SHULKER_BOX
-        - RED_SHULKER_BOX
-        - SHULKER_BOX
-        - WHITE_SHULKER_BOX
-        - YELLOW_SHULKER_BOX
-        - BELL
-        - NOTE_BLOCK
-        - REPEATER
-        - COMPARATOR
-        - DAYLIGHT_DETECTOR
-        - CAKE
-        - STRING
 
+# Modifiers are applied to the held item with /modifier <name> [value]
 # enabled - is modifier enabled
 # modifier - lore for item to use modifier
 modifiers:
@@ -133,8 +113,6 @@ modifiers:
   hot_touch:
     enabled: true
     modifier: '&9Модификатор&7:&f Горячее касание'
-    # precalculate_fortune - precalculate chances for different fortune levels; if level wasn't calculated - it will be calculated in real-time
-    precalculate_fortune: 10
     # fire_mobs - set mobs on fire if damage > 4; 0 to disable
     fire_mobs: 30
     # percent_usage - chanced transforming (0-100%), if false - item always transforms; use {chance} placeholder in 'modifier'
@@ -149,13 +127,28 @@ modifiers:
         min_amount: 1
         max_amount: 1
         fortune: true
+      deepslate_iron_ore:
+        drop: iron_ingot
+        min_amount: 1
+        max_amount: 1
+        fortune: true
       gold_ore:
+        drop: gold_ingot
+        min_amount: 1
+        max_amount: 1
+        fortune: false
+      deepslate_gold_ore:
         drop: gold_ingot
         min_amount: 1
         max_amount: 1
         fortune: false
       cobblestone:
         drop: stone
+        min_amount: 1
+        max_amount: 1
+        fortune: false
+      cobbled_deepslate:
+        drop: deepslate
         min_amount: 1
         max_amount: 1
         fortune: false
@@ -173,6 +166,7 @@ modifiers:
   # More chance - lower damage of tool, on 100% item will be unbreakable
   chanced_durability:
     enabled: true
+    # {chance} - chance to ignore each point of durability damage
     modifier: '&9Модификатор&7:&f Крепость предмета {chance}'
 
   # Save items in inventory after death
@@ -181,25 +175,6 @@ modifiers:
     modifier: '&9Модификатор&7:&f Верность хозяину {chance}'
     # percent_usage - chanced saving (0-100%), if false - item always saves; use {chance} placeholder in 'modifier'
     percent_usage: true
-
-  # Lift that can be used by interacting with sign
-  sign_lift:
-    enabled: true
-    modifier: '&9Модификатор&7:&f Создание лифта'
-    messages:
-      sign_only: '&9Лифт> &fВам требуется кликнуть &cпо табличке&f.'
-      wrong_region: '&9Лифт> &fВы не можее активировать лифт &cв чужом привате&f.'
-      next_click: '&9Лифт> &fТеперь кликните &eпо табличке&f, которая находится &eровно над/под этой&f.'
-      created: '&9Лифт> &fЛифт был &aуспешно&f создан.'
-      too_far: '&9Лифт> &fВы находитесь &cслишком далеко&a от лифта.'
-      blocked: '&9Лифт> &fНевозможно поднять на лифте - место перемещения &cзакрыто блоками&f.'
-      deleted: '&9Лифт> &fЛифт был &aуспешно&f удалён.'
-    # distance - amount of blocks between player and sign required to teleport
-    distance: 4.0
-    # drop - material to drop when lift was destroyed
-    drop: paper
-    # allow_blocked - allow player to teleport even if destination is blocked with blocks
-    allow_blocked: false
 
   # Ability to break and use spawners
   spawner_pick:
@@ -227,30 +202,6 @@ modifiers:
       cave_spider:
         lore: '&7&oСпавнер Пещерных пауков'
 
-  # Striking mobs with thunderbolt
-  thor:
-    enabled: true
-    modifier:
-      enabled: '&9Модификатор&7:&f Громовержец'
-      disabled: '&9Модификатор&7:&7&o Громовержец'
-    # distance - if ProtocolLib is enabled - thunder will be visible only for player within this radius
-    distance: 112
-    # min_damage - minimal damage to allow use of modifier
-    min_damage: 5
-    # deal_damage - bonus damage for striked entity
-    deal_damage: 10
-    # transform - allow lightning to transform entities like pig>pigzombie, creeper>charged creeper etc.
-    transform: true
-    # damage - what mobs you want to strike
-    damage:
-      players: true
-      monsters: true
-      animals: false
-      npcs: false
-    messages:
-      enabled: '&9Громовержец> &fГромовержец включен'
-      disabled: '&9Громовержец> &7&oГромовержец отключен'
-
   # Heal by hitting mobs
   vampire:
     enabled: true
@@ -269,7 +220,7 @@ modifiers:
     # min_level - minimal level to withdraw exp from player
     min_level: 20
 
-   # Fall damage reduction
+  # Fall damage reduction
   no_fall:
     enabled: true
     modifier: '&9Модификатор&7:&f Мягкое падение {value}'
@@ -278,14 +229,24 @@ modifiers:
     # percent_usage - ranged decrease (0-100%), if false - 100% of damage will be ignored; use {value} placeholder in 'modifier'
     percent_usage: true
 
+  # Teleportation amulet made of paper; /modifier teleporter [charges] creates one (10 charges by default),
+  # /modifier teleporter 0 turns the held item into ender matter.
+  # Right click an unbound amulet to bind it to the current location, right click a bound one to teleport there.
+  # When charges run out, right click with ender matter in the off hand to recharge it;
+  # sneak and right click with coal in the off hand and ender matter in the inventory to unbind it
   teleporter:
     enabled: true
+    # unused - lore of an unbound amulet
     unused: '&7&oТелепорт не привязан'
+    # modifier - lore of a bound amulet with charges left
     modifier: '&7&oТелепорт привязан'
+    # used - lore of a bound amulet without charges
     used: '&7&oТелепорт отключен'
+    # matter-name, matter-lore - name and lore of ender matter used to recharge amulets
     matter-name: '&d&oЭндер-материя'
     matter-lore: '&eДля восстановления амулета телепортации'
 
+  # Boots that give jump boost; sneak in the air to jump again, once per 2 seconds
   double_jump:
     enabled: true
     modifier: '&9Модификатор&7:&f Двойной прыжок'

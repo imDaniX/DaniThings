@@ -17,29 +17,34 @@
 
 package me.imdanix.things;
 
-import org.bukkit.Chunk;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.generator.BlockPopulator;
+import org.bukkit.generator.LimitedRegion;
+import org.bukkit.generator.WorldInfo;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
 public class EndPopulator extends BlockPopulator {
     @Override
-    public void populate(World world, Random random, Chunk source) {
-        for (int x = 0; x <= 15; x++)
-            for (int z = 0; z <= 15; z++)
-                if (random.nextDouble() <= 0.1) {
-                    for (int y = world.getMaxHeight() - 1; y > 1; y--) {
-                        switch (source.getBlock(x, y, z).getType()) {
-                            case AIR:
-                                continue;
-                            case END_STONE:
-                                source.getBlock(x, y + 1, z).setType(Material.DEAD_BRAIN_CORAL);
-                            default:
-                                y = 0;
-                        }
-                    }
+    public void populate(
+            @NotNull WorldInfo worldInfo,
+            @NotNull Random random,
+            int chunkX,
+            int chunkZ,
+            @NotNull LimitedRegion region
+    ) {
+        for (int x = chunkX << 4; x < (chunkX << 4) + 16; x++) {
+            for (int z = chunkZ << 4; z < (chunkZ << 4) + 16; z++) {
+                if (random.nextDouble() > 0.1) continue;
+                for (int y = worldInfo.getMaxHeight() - 2; y > worldInfo.getMinHeight(); y--) {
+                    Material type = region.getType(x, y, z);
+                    if (type.isAir()) continue;
+                    if (type == Material.END_STONE)
+                        region.setType(x, y + 1, z, Material.DEAD_BRAIN_CORAL);
+                    break;
                 }
+            }
+        }
     }
 }

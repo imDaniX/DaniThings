@@ -22,10 +22,8 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import static me.imdanix.things.utils.Utils.*;
 
@@ -38,22 +36,18 @@ public class ChancedDurabilityModifier extends Modifier implements Scalable {
     }
 
     @Override
-    public void loadModifier(ConfigurationSection cfg) {
+    public void loadModifier(@NotNull ConfigurationSection cfg) {
         this.modifier = clr(cfg.getString("modifier"));
         this.replacedModifier = this.modifier.replace("{chance}", "%");
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onItemDamage(PlayerItemDamageEvent e) {
+        if (!isEnabled()) return;
         ItemStack item = e.getItem();
-/*
-		if(Utils.checkEnchant(item, Enchantment.DIG_SPEED, 6)&&Math.random()<0.045) {
-			e.setDamage((int)(Math.random()*5));
-		}
-*/
         int line = modifierLine(item);
         if (line > -1) {
-            double chance = getDouble(item.getItemMeta().getLore().get(line), true);
+            double chance = getDouble(getLore(item).get(line), true);
             if (chance == 0)
                 return;
             chance /= 100;
@@ -66,40 +60,18 @@ public class ChancedDurabilityModifier extends Modifier implements Scalable {
     }
 
     @Override
-    public int modifierLine(ItemStack item) {
-        if (item == null)
-            return -1;
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.hasLore())
-            return -1;
-        int line = 0;
-        for (String lineStr : meta.getLore()) {
-            if (lineStr.replaceAll(PERCENT_PATTERN.pattern(), "").equals(replacedModifier))
-                return line;
-            line++;
-        }
-        return -1;
+    public int modifierLine(@Nullable ItemStack item) {
+        return findPercentLine(item, replacedModifier);
     }
 
     @Override
-    public void setupItem(ItemStack item) {
-        ItemMeta im = item.getItemMeta();
-        List<String> lore = im.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier.replace("{chance}", "100%"));
-        im.setLore(lore);
-        item.setItemMeta(im);
+    public void setupItem(@NotNull ItemStack item) {
+        addLore(item, modifier.replace("{chance}", "100%"));
     }
 
     @Override
-    public void setupItem(ItemStack item, double percent) {
-        ItemMeta im = item.getItemMeta();
-        List<String> lore = im.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier.replace("{chance}", percent + "%"));
-        im.setLore(lore);
-        item.setItemMeta(im);
+    public @NotNull ItemStack setupItem(@NotNull ItemStack item, double percent) {
+        addLore(item, modifier.replace("{chance}", percent + "%"));
+        return item;
     }
 }

@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers.spawnerpicking;
 
+import me.imdanix.things.utils.Utils;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
@@ -24,6 +25,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -55,7 +57,7 @@ public class SpawnerSetting {
     public ItemStack generateItem() {
         ItemStack is = new ItemStack(failing ? Material.COBBLESTONE : Material.SPAWNER);
         ItemMeta im = is.getItemMeta();
-        im.setLore(Collections.singletonList(lore));
+        Utils.setLore(im, Collections.singletonList(lore));
         is.setItemMeta(im);
         return is;
     }
@@ -75,13 +77,13 @@ public class SpawnerSetting {
         return setting == null ? null : setting.generateItem();
     }
 
-    public static void generateSettings(ConfigurationSection cfg) {
+    public static void generateSettings(@NotNull ConfigurationSection cfg) {
         settings = new HashMap<>();
         for (String mob : cfg.getKeys(false)) {
             EntityType type = EntityType.valueOf(mob.toUpperCase());
             String lore = clr(cfg.getString(mob + ".lore"));
-            boolean enabled = cfg.contains(mob + ".failing");
-            settings.put(type, new SpawnerSetting(type, lore, enabled));
+            boolean failing = cfg.getBoolean(mob + ".failing");
+            settings.put(type, new SpawnerSetting(type, lore, failing));
         }
     }
 }

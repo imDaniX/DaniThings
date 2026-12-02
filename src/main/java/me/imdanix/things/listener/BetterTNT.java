@@ -26,6 +26,7 @@ import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -36,97 +37,81 @@ public class BetterTNT extends ConfigurableListener {
     private TNTProfile defProfile;
 
     public BetterTNT() {
-        super("things.better-tnt");
+        super("things.better-explosion");
         profiles = new HashMap<>();
     }
 
     @Override
-    public void load(ConfigurationSection cfg) {
+    public void load(@NotNull ConfigurationSection cfg) {
         defProfile = TNTProfile.fromConfig(Configurable.section(cfg, "default"));
+        profiles.clear();
         for (String worldStr : cfg.getKeys(false)) {
             if (!worldStr.equals("default"))
-                profiles.put(worldStr, TNTProfile.fromConfig(cfg.getConfigurationSection(worldStr)));
+                profiles.put(worldStr, TNTProfile.fromConfig(Configurable.section(cfg, worldStr)));
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onExplodePrepare(ExplosionPrimeEvent event) {
         TNTProfile profile = profiles.getOrDefault(event.getEntity().getWorld().getName(), defProfile);
-        if (profile.enable) {
-            event.setRadius(event.getRadius() * profile.destroyModifier);
+        if (profile.enable()) {
+            event.setRadius(event.getRadius() * profile.destroyModifier());
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onExplode(EntityExplodeEvent event) {
         TNTProfile profile = profiles.getOrDefault(event.getEntity().getWorld().getName(), defProfile);
-        if (profile.enable) {
-            if (!profile.destroy || event.getEntity().getLocation().getY() > profile.height) {
-                if (profile.chain)
+        if (profile.enable()) {
+            if (!profile.destroy() || event.getEntity().getLocation().getY() > profile.height()) {
+                if (profile.chain())
                     event.blockList().removeIf(b -> b.getType() != Material.TNT);
                 else
                     event.blockList().clear();
                 return;
             }
-            event.blockList().removeIf(b -> b.getY() > profile.height);
+            event.blockList().removeIf(b -> b.getY() > profile.height());
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
         TNTProfile profile = profiles.getOrDefault(event.getBlock().getWorld().getName(), defProfile);
-        if (profile.enable) {
-            if (!profile.allowBlocks || event.getBlock().getY() > profile.height) {
-                if (profile.chain)
+        if (profile.enable()) {
+            if (!profile.allowBlocks() || event.getBlock().getY() > profile.height()) {
+                if (profile.chain())
                     event.blockList().removeIf(b -> b.getType() != Material.TNT);
                 else
                     event.blockList().clear();
                 return;
             }
-            event.blockList().removeIf(b -> b.getY() > profile.height);
+            event.blockList().removeIf(b -> b.getY() > profile.height());
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
         TNTProfile profile = profiles.getOrDefault(event.getEntity().getWorld().getName(), defProfile);
-        if (profile.enable && (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION || event.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION)) {
-            if (profile.damage) {
-                event.setDamage(event.getDamage() * profile.damageModifier);
+        if (profile.enable() && (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION || event.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION)) {
+            if (profile.damage()) {
+                event.setDamage(event.getDamage() * profile.damageModifier());
             } else {
                 event.setDamage(0);
             }
         }
     }
 
-    private static class TNTProfile {
-        private final boolean enable;
-
-        private final boolean allowBlocks;
-
-        private final boolean destroy;
-        private final float destroyModifier;
-        private final int height;
-        private final boolean chain;
-
-        private final boolean damage;
-        private final double damageModifier;
-
-        private TNTProfile(boolean enable, boolean allowBlocks, boolean destroy, float destroyModifier, int height, boolean chain, boolean damage, double damageModifier) {
-            this.enable = enable;
-
-            this.allowBlocks = allowBlocks;
-
-            this.destroy = destroy;
-            this.destroyModifier = destroyModifier;
-            this.height = height;
-            this.chain = chain;
-
-            this.damage = damage;
-            this.damageModifier = damageModifier;
-        }
-
-        public static TNTProfile fromConfig(ConfigurationSection cfg) {
+    private record TNTProfile(
+            boolean enable,
+            boolean allowBlocks,
+            boolean destroy,
+            float destroyModifier,
+            int height,
+            boolean chain,
+            boolean damage,
+            double damageModifier
+    ) {
+        static @NotNull TNTProfile fromConfig(@NotNull ConfigurationSection cfg) {
             return new TNTProfile(
                     cfg.getBoolean("enable", false),
                     cfg.getBoolean("allow-blocks", true),

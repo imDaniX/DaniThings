@@ -21,6 +21,7 @@ import me.imdanix.things.utils.Rnd;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -51,7 +52,7 @@ public class HotItem {
         return hotItems.get(block);
     }
 
-    public static void generateItems(ConfigurationSection cfg) {
+    public static void generateItems(@NotNull ConfigurationSection cfg) {
         hotItems = new HashMap<>();
         for (String block : cfg.getKeys(false)) {
             Material type = Material.getMaterial(block.toUpperCase());
@@ -59,15 +60,14 @@ public class HotItem {
             Material drop = Material.getMaterial(cfg.getString(block + ".drop", "").toUpperCase());
             if (drop == null || drop == Material.AIR) continue;
             int[] amount = {cfg.getInt(block + ".min_amount"), cfg.getInt(block + ".max_amount")};
-            boolean fortune = cfg.contains(block + ".fortune");
+            boolean fortune = cfg.getBoolean(block + ".fortune");
             hotItems.put(type, new HotItem(drop, amount, fortune));
         }
     }
 
     private int getAmount() {
-        if (amount[0] - amount[1] < 1)
-            return 1;
-        int result = Rnd.nextInt(amount[0], amount[1]);
-        return result < 1 ? 1 : result;
+        int min = Math.max(1, amount[0]);
+        int max = Math.max(min, amount[1]);
+        return Rnd.nextInt(min, max + 1);
     }
 }

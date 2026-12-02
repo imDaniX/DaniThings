@@ -23,11 +23,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
+import static me.imdanix.things.utils.Utils.addLore;
 import static me.imdanix.things.utils.Utils.clr;
 
 public class ExpWithdrawModifier extends Modifier {
@@ -40,7 +39,7 @@ public class ExpWithdrawModifier extends Modifier {
     }
 
     @Override
-    public void loadModifier(ConfigurationSection cfg) {
+    public void loadModifier(@NotNull ConfigurationSection cfg) {
         this.modifier = clr(cfg.getString("modifier"));
         this.minLevel = cfg.getInt("min_level");
     }
@@ -60,31 +59,17 @@ public class ExpWithdrawModifier extends Modifier {
                 float newXp = ((float) (player.getExpToLevel() - num) / (float) player.getExpToLevel());
                 player.setExp(newXp);
             }
-            player.getWorld().spawnEntity(player.getLocation(), EntityType.THROWN_EXP_BOTTLE);
+            player.getWorld().spawnEntity(player.getLocation(), EntityType.EXPERIENCE_BOTTLE);
         }
     }
 
     @Override
-    public int modifierLine(ItemStack item) {
-        if (item == null)
-            return -1;
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.hasLore())
-            return -1;
-        for (String line : meta.getLore())
-            if (line.equals(modifier))
-                return 0;
-        return -1;
+    public int modifierLine(@Nullable ItemStack item) {
+        return findLine(item, modifier);
     }
 
     @Override
-    public void setupItem(ItemStack item) {
-        ItemMeta im = item.getItemMeta();
-        List<String> lore = im.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier);
-        im.setLore(lore);
-        item.setItemMeta(im);
+    public void setupItem(@NotNull ItemStack item) {
+        addLore(item, modifier);
     }
 }

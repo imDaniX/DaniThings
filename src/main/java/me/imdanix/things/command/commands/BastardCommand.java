@@ -20,10 +20,13 @@ package me.imdanix.things.command.commands;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.configuration.ConfigurableCommand;
 import me.imdanix.things.listener.Bastard;
+import me.imdanix.things.utils.Utils;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -39,7 +42,7 @@ public class BastardCommand extends ConfigurableCommand {
     }
 
     @Override
-    public void load(ConfigurationSection cfg) {
+    public void load(@NotNull ConfigurationSection cfg) {
         this.commands = cfg.getStringList("commands");
         this.location = clr(cfg.getStringList("location"));
         this.broadcast = clr(cfg.getString("broadcast"));
@@ -61,7 +64,7 @@ public class BastardCommand extends ConfigurableCommand {
                 failed(sender, FailInfo.NO_PERMISSION);
                 return;
             }
-            Player p = Bukkit.getPlayer(args[0]);
+            Player p = Bukkit.getPlayerExact(args[0]);
             if (p == null) {
                 failed(sender, FailInfo.OFFLINE_PLAYER);
                 return;
@@ -71,7 +74,13 @@ public class BastardCommand extends ConfigurableCommand {
                 sender.sendMessage(getDescription());
                 return;
             }
-            location.forEach(sender::sendMessage);
+            Location loc = p.getLocation();
+            location.forEach(line -> sender.sendMessage(line
+                    .replace("{player}", p.getName())
+                    .replace("{x}", Integer.toString(loc.getBlockX()))
+                    .replace("{y}", Integer.toString(loc.getBlockY()))
+                    .replace("{z}", Integer.toString(loc.getBlockZ()))
+                    .replace("{world}", loc.getWorld().getName())));
         } else {
             if (!sender.hasPermission("danithings.command.bastard.set")) {
                 failed(sender, FailInfo.NO_PERMISSION);
@@ -82,21 +91,21 @@ public class BastardCommand extends ConfigurableCommand {
                 sender.sendMessage(clr("&a/bastard <игрок> <часы> [причина] &7 - Выдать &eигроку&7 бастарда на некоторое &eвремя&f."));
                 return;
             }
-            Player p = Bukkit.getPlayer(args[0]);
+            Player p = Bukkit.getPlayerExact(args[0]);
             if (p == null)
                 sender.sendMessage(clr("&cПредупреждение>&f Данный игрок в настоящее время оффлайн."));
             final String name = p == null ? args[0] : p.getName();
             commands.forEach(c -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("{player}", name).replace("{hours}", hours + "")));
             if (args.length == 2) {
-                if (!broadcast.equals(""))
-                    Bukkit.broadcastMessage(broadcast
+                if (!broadcast.isEmpty())
+                    Utils.broadcast(broadcast
                             .replace("{player}", name)
                             .replace("{hours}", hours + ""));
             } else {
                 args[0] = "";
                 args[1] = "";
-                if (!broadcastReason.equals(""))
-                    Bukkit.broadcastMessage(broadcastReason
+                if (!broadcastReason.isEmpty())
+                    Utils.broadcast(broadcastReason
                             .replace("{player}", name)
                             .replace("{hours}", hours + "")
                             .replace("{reason}", clr(String.join(" ", args).substring(2))));

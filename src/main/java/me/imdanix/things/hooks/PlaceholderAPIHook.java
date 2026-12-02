@@ -27,7 +27,7 @@ public class PlaceholderAPIHook extends PluginHook {
 
     public PlaceholderAPIHook() {
         super("PlaceholderAPI");
-        replacer = isEnabled() ? PlaceholderAPI::setPlaceholders : (p, s) -> s;
+        replacer = isEnabled() ? PlaceholderAPI::setPlaceholders : (_, s) -> s;
     }
 
     public String setPlaceholders(Player p, String s) {

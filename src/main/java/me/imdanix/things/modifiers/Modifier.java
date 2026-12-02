@@ -18,10 +18,14 @@
 package me.imdanix.things.modifiers;
 
 import me.imdanix.things.configuration.ConfigurableListener;
+import me.imdanix.things.utils.Utils;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public abstract class Modifier extends ConfigurableListener {
@@ -35,7 +39,7 @@ public abstract class Modifier extends ConfigurableListener {
     }
 
     @Override
-    public final void load(ConfigurationSection cfg) {
+    public final void load(@NotNull ConfigurationSection cfg) {
         this.enabled = cfg.getBoolean("enabled", false);
         loadModifier(cfg);
     }
@@ -44,11 +48,22 @@ public abstract class Modifier extends ConfigurableListener {
         return enabled;
     }
 
-    public abstract void loadModifier(ConfigurationSection cfg);
+    public abstract void loadModifier(@NotNull ConfigurationSection cfg);
 
-    // Does item contains skill?
-    public abstract int modifierLine(ItemStack item);
+    public abstract int modifierLine(@Nullable ItemStack item);
 
-    // Add modifier to the item
-    abstract public void setupItem(ItemStack item);
+    public abstract void setupItem(@NotNull ItemStack item);
+
+    protected static int findLine(@Nullable ItemStack item, @NotNull String modifier) {
+        return Utils.getLore(item).indexOf(modifier);
+    }
+
+    protected static int findPercentLine(@Nullable ItemStack item, @NotNull String replacedModifier) {
+        List<String> lore = Utils.getLore(item);
+        for (int i = 0; i < lore.size(); i++) {
+            if (Utils.PERCENT_PATTERN.matcher(lore.get(i)).replaceAll("").equals(replacedModifier))
+                return i;
+        }
+        return -1;
+    }
 }

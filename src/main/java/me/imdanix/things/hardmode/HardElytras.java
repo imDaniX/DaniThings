@@ -20,7 +20,6 @@ package me.imdanix.things.hardmode;
 import me.imdanix.things.configuration.ConfigurableListener;
 import me.imdanix.things.utils.Rnd;
 import me.imdanix.things.utils.Utils;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Firework;
@@ -29,10 +28,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -51,7 +50,7 @@ public class HardElytras extends ConfigurableListener {
     }
 
     @Override
-    public void load(ConfigurationSection cfg) {
+    public void load(@NotNull ConfigurationSection cfg) {
         enabled = cfg.getBoolean("enabled");
         chance = cfg.getDouble("chance");
         cooldown = cfg.getLong("cooldown");
@@ -67,41 +66,29 @@ public class HardElytras extends ConfigurableListener {
         if ((e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.RIGHT_CLICK_AIR) || !player.isGliding())
             return;
 
-        ItemStack firework = e.getItem();
-        ItemStack flint = e.getHand() == EquipmentSlot.HAND ?
+        ItemStack held = e.getItem();
+        ItemStack other = e.getHand() == EquipmentSlot.HAND ?
                 player.getInventory().getItemInOffHand() : player.getInventory().getItemInMainHand();
-        if (firework == null) {
-            // Already failed
-            if (flint.getType() == Material.FIREWORK_ROCKET) {
-                e.setCancelled(true);
-                player.sendMessage(messages.get("failed_flint"));
-            }
-            return;
+        ItemStack firework, flint;
+        if (held != null && held.getType() == Material.FIREWORK_ROCKET) {
+            firework = held;
+            flint = other;
+        } else if (other.getType() == Material.FIREWORK_ROCKET) {
+            firework = other;
+            flint = held;
         } else {
-            if (firework.getType() == Material.FIREWORK_ROCKET) {
-                if (flint.getType() != Material.FLINT_AND_STEEL) {
-                    e.setCancelled(true);
-                    player.sendMessage(messages.get("failed_flint"));
-                    return;
-                }
-            } else {
-                if (flint.getType() == Material.FIREWORK_ROCKET) {
-                    firework = flint;
-                    flint = e.getItem();
-                } else return;
-                if (flint.getType() != Material.FLINT_AND_STEEL) {
-                    e.setCancelled(true);
-                    player.sendMessage(messages.get("failed_flint"));
-                    return;
-                }
-            }
+            return;
+        }
+        if (flint == null || flint.getType() != Material.FLINT_AND_STEEL) {
+            e.setCancelled(true);
+            player.sendMessage(messages.get("failed_flint"));
+            return;
         }
 
         long cooldown = tryLaunch(player.getUniqueId());
         if (cooldown == 0) {
-            PlayerItemDamageEvent event = new PlayerItemDamageEvent(player, flint, 1);
-            Bukkit.getPluginManager().callEvent(event);
-            if (chance > Rnd.nextDouble()) {
+            flint.damage(1, player);
+            if (Rnd.nextDouble() >= chance) {
                 e.setCancelled(true);
                 player.sendMessage(messages.get("failed_chance"));
                 Firework fireworkEnt = player.getWorld().spawn(player.getLocation(), Firework.class);

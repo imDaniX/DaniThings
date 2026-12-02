@@ -28,6 +28,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.jetbrains.annotations.NotNull;
 
 public class DragonEgg extends ConfigurableListener {
 
@@ -39,7 +40,7 @@ public class DragonEgg extends ConfigurableListener {
     }
 
     @Override
-    public void load(ConfigurationSection cfg) {
+    public void load(@NotNull ConfigurationSection cfg) {
         dragonEgg = cfg.getDouble("chance", 0.1);
         eggSuccess = Utils.clr(cfg.getString("success", "Success"));
         eggFail = Utils.clr(cfg.getString("fail", "Fail"));
@@ -52,7 +53,7 @@ public class DragonEgg extends ConfigurableListener {
             Bukkit.getScheduler().runTaskLater(DaniThings.PLUGIN, () -> {
                 if (Rnd.nextDouble() < dragonEgg) {
                     world.getBlockAt(0, 100, 0).setType(Material.DRAGON_EGG);
-                    Bukkit.broadcastMessage(eggSuccess);
+                    Utils.broadcast(eggSuccess);
                 } else {
                     world.getPlayers().forEach(player -> player.sendMessage(eggFail));
                 }

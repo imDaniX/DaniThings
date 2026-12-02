@@ -18,7 +18,8 @@
 package me.imdanix.things.modifiers;
 
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 public interface Scalable {
-    void setupItem(ItemStack item, double value);
+    @NotNull ItemStack setupItem(@NotNull ItemStack item, double value);
 }

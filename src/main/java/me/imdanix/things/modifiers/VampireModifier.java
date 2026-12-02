@@ -19,17 +19,18 @@ package me.imdanix.things.modifiers;
 
 import me.imdanix.things.events.PlayerDamageEntityEvent;
 import me.imdanix.things.utils.Rnd;
+import org.bukkit.Tag;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Objects;
 
-import static me.imdanix.things.utils.Utils.UNDEAD;
+import static me.imdanix.things.utils.Utils.addLore;
 import static me.imdanix.things.utils.Utils.clr;
 
 public class VampireModifier extends Modifier {
@@ -42,7 +43,7 @@ public class VampireModifier extends Modifier {
     }
 
     @Override
-    public void loadModifier(ConfigurationSection cfg) {
+    public void loadModifier(@NotNull ConfigurationSection cfg) {
         this.modifier = clr(cfg.getString("modifier"));
         this.chance = cfg.getDouble("chance");
         this.minDamage = cfg.getDouble("min_damage");
@@ -54,35 +55,21 @@ public class VampireModifier extends Modifier {
         if (!isEnabled())
             return;
         Player p = e.getPlayer();
-        if (UNDEAD.contains(e.getDamaged().getType()))
+        if (Tag.ENTITY_TYPES_UNDEAD.isTagged(e.getDamaged().getType()))
             return;
         if (modifierLine(p.getInventory().getItemInMainHand()) > -1 && Rnd.nextDouble() < chance && e.getDamage() >= minDamage) {
             double health = p.getHealth() + e.getDamage() * heal;
-            p.setHealth(Math.min(health, p.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue()));
+            p.setHealth(Math.min(health, Objects.requireNonNull(p.getAttribute(Attribute.MAX_HEALTH)).getValue()));
         }
     }
 
     @Override
-    public int modifierLine(ItemStack item) {
-        if (item == null)
-            return -1;
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.hasLore())
-            return -1;
-        for (String line : meta.getLore())
-            if (line.equals(modifier))
-                return 0;
-        return -1;
+    public int modifierLine(@Nullable ItemStack item) {
+        return findLine(item, modifier);
     }
 
     @Override
-    public void setupItem(ItemStack item) {
-        ItemMeta meta = item.getItemMeta();
-        List<String> lore = meta.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier);
-        meta.setLore(lore);
-        item.setItemMeta(meta);
+    public void setupItem(@NotNull ItemStack item) {
+        addLore(item, modifier);
     }
 }

@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers.spawnerpicking;
 
+import me.imdanix.things.configuration.Configurable;
 import me.imdanix.things.modifiers.Modifier;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -29,12 +30,13 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static me.imdanix.things.modifiers.spawnerpicking.SpawnerSetting.setSpawner;
-import static me.imdanix.things.utils.Utils.clr;
+import static me.imdanix.things.utils.Utils.*;
 
 public class SpawnerPickModifier extends Modifier {
 
@@ -46,22 +48,17 @@ public class SpawnerPickModifier extends Modifier {
     }
 
     @Override
-    public void loadModifier(ConfigurationSection cfg) {
+    public void loadModifier(@NotNull ConfigurationSection cfg) {
         this.modifier = clr(cfg.getString("modifier"));
         this.oneUse = cfg.getBoolean("one_use");
-        SpawnerSetting.generateSettings(cfg.getConfigurationSection("mobs"));
+        SpawnerSetting.generateSettings(Configurable.section(cfg, "mobs"));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent e) {
         Block b = e.getBlockPlaced();
         if (b.getType() != Material.SPAWNER) return;
-        ItemStack item = e.getItemInHand();
-        if (item.hasItemMeta()) {
-            List<String> lore = item.getItemMeta().getLore();
-            if (lore != null)
-                setSpawner(b, lore);
-        }
+        setSpawner(b, getLore(e.getItemInHand()));
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -74,18 +71,14 @@ public class SpawnerPickModifier extends Modifier {
         ItemStack is = p.getInventory().getItemInMainHand();
 
         if (bl.getType() == Material.SPAWNER && modifierLine(is) > -1) {
-            ItemMeta im = is.getItemMeta();
-            int damage = 1;
             if (oneUse) {
-                List<String> lore = im.getLore();
+                ItemMeta im = is.getItemMeta();
+                List<String> lore = getLore(im);
                 lore.remove(modifier);
-                im.setLore(lore);
-            } else damage = 10;
-            is.setItemMeta(im);
-            if ((is.getType().getMaxDurability() - damage) > 0)
-                is.setDurability((short) (is.getDurability() + damage));
-            else
-                p.getInventory().removeItem(is);
+                setLore(im, lore);
+                is.setItemMeta(im);
+            }
+            is.damage(oneUse ? 1 : 10, p);
             CreatureSpawner cs = (CreatureSpawner) bl.getState();
             ItemStack drop = SpawnerSetting.generateItem(cs.getSpawnedType());
             if (drop != null) {
@@ -97,24 +90,12 @@ public class SpawnerPickModifier extends Modifier {
     }
 
     @Override
-    public int modifierLine(ItemStack item) {
-        ItemMeta im = item.getItemMeta();
-        if (im == null || !im.hasLore())
-            return -1;
-        for (String line : im.getLore())
-            if (line.equals(modifier))
-                return 0;
-        return -1;
+    public int modifierLine(@Nullable ItemStack item) {
+        return findLine(item, modifier);
     }
 
     @Override
-    public void setupItem(ItemStack item) {
-        ItemMeta im = item.getItemMeta();
-        List<String> lore = im.getLore();
-        if (lore == null)
-            lore = new ArrayList<>();
-        lore.add(modifier);
-        im.setLore(lore);
-        item.setItemMeta(im);
+    public void setupItem(@NotNull ItemStack item) {
+        addLore(item, modifier);
     }
 }
