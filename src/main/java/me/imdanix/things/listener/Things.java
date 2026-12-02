@@ -36,7 +36,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
-import org.bukkit.event.vehicle.VehicleExitEvent;
+import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -45,8 +45,8 @@ import org.jetbrains.annotations.NotNull;
 import java.net.InetSocketAddress;
 
 public class Things extends ConfigurableListener {
-    private boolean fireworkDamage, pvpStatistic, overEnchant, overEnchantStopper, overEnchantSilverfish,
-            colorRename, minecartDrop, protectStands, protectFrames;
+    private boolean fireworkDamage, pvpStatistic, overEnchant, colorRename, protectStands, protectFrames;
+    private double overEnchantStopper, overEnchantSilverfish;
 
     public Things() {
         super("things");
@@ -57,32 +57,22 @@ public class Things extends ConfigurableListener {
         fireworkDamage = cfg.getBoolean("firework_damage", true);
         pvpStatistic = cfg.getBoolean("pvp_statistic", true);
         overEnchant = cfg.getBoolean("over_enchant", true);
-        overEnchantStopper = cfg.getBoolean("over_enchant_stopper", true);
-        overEnchantSilverfish = cfg.getBoolean("over_enchant_silverfish", true);
+        overEnchantStopper = cfg.getDouble("over_enchant_stopper", 5);
+        overEnchantSilverfish = cfg.getDouble("over_enchant_silverfish", 10);
         colorRename = cfg.getBoolean("disallow_colored_rename", false);
-        minecartDrop = cfg.getBoolean("minecart_drop", false);
         protectFrames = cfg.getBoolean("protect_frames", true);
         protectStands = cfg.getBoolean("protect_stands", true);
-    }
-
-    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
-    public void onStand(VehicleExitEvent event) {
-        if (!minecartDrop) return;
-        if (event.getExited().getType() == EntityType.PLAYER && event.getVehicle().getType() == EntityType.MINECART) {
-            event.getVehicle().remove();
-            ((Player) event.getExited()).getInventory().addItem(new ItemStack(Material.MINECART));
-        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     public void onBlockBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
         ItemStack item = event.getPlayer().getInventory().getItemInMainHand();
-        if (overEnchantStopper && Utils.checkEnchant(item, Enchantment.EFFICIENCY, 5)) {
-            if (Tag.SHULKER_BOXES.isTagged(block.getType()) || Rnd.nextDouble() > 0.05) return;
+        if (overEnchantStopper > 0 && Utils.checkEnchant(item, Enchantment.EFFICIENCY, 5)) {
+            if (Rnd.nextDouble(100) >= overEnchantStopper || block.getState(false) instanceof BlockInventoryHolder) return;
             event.setDropItems(false);
             Location loc = event.getBlock().getLocation();
-            if (overEnchantSilverfish && Rnd.nextDouble() > 0.9) loc.getWorld().spawn(loc, Silverfish.class);
+            if (Rnd.nextDouble(100) < overEnchantSilverfish) loc.getWorld().spawn(loc, Silverfish.class);
             loc.getWorld().playSound(loc, Sound.ENTITY_GHAST_DEATH, SoundCategory.BLOCKS, 0.2f, 1);
             loc.getWorld().spawnParticle(Particle.LARGE_SMOKE, loc, 6, 0.3, 0.3, 0.3, 0.04);
         }

@@ -39,16 +39,14 @@ things:
   # Anvil: books with Efficiency above V or Fortune above III apply their full level,
   # books with '&7Неразрушимость' lore toggle the item's unbreakable state
   over_enchant: true
-  # Tools with Efficiency above V have a 5% chance to destroy the drops of a mined block (except shulker boxes)
-  over_enchant_stopper: true
-  # When over_enchant_stopper triggers, 10% chance to spawn a silverfish
-  over_enchant_silverfish: true
+  # Chance in percent (0-100) for tools with Efficiency above V to destroy the drops of a mined block (except inventory blocks); 0 to disable
+  over_enchant_stopper: 5
+  # Chance in percent (0-100) to spawn a silverfish when over_enchant_stopper triggers; 0 to disable
+  over_enchant_silverfish: 10
   # If false, an item with a colored name keeps that name when renamed in an anvil
   disallow_colored_rename: false
   # Place dead brain corals on end stone in newly generated End chunks
   end_corals: false
-  # Remove the minecart when a player leaves it and give it back as an item
-  minecart_drop: false
   # Armor stands are immune to explosions and projectiles
   protect_stands: true
   # Item frames and paintings can be broken only by players
