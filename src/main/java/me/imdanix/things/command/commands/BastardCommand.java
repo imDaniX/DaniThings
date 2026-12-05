@@ -26,6 +26,8 @@ import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -33,6 +35,12 @@ import java.util.List;
 import static me.imdanix.things.utils.Utils.clr;
 
 public class BastardCommand extends ConfigurableCommand {
+    private static final PotionEffect GLOW = new PotionEffect(
+            PotionEffectType.GLOWING,
+            2400,
+            0
+    );
+
     private List<String> commands, location;
     private String broadcast, broadcastReason;
 
@@ -73,6 +81,7 @@ public class BastardCommand extends ConfigurableCommand {
                 sender.sendMessage(getDescription());
                 return;
             }
+            p.addPotionEffect(GLOW);
             Location loc = p.getLocation();
             location.forEach(line -> sender.sendMessage(line
                     .replace("{player}", p.getName())
