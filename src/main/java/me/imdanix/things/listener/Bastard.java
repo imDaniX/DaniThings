@@ -49,17 +49,17 @@ public class Bastard extends ConfigurableListener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onAttack(PlayerDamageEntityEvent e) {
-        if (!enabled)
+        if (!enabled) {
             return;
-        if (e.isCancelled()) {
-            if (!ignoreCancelled)
-                return;
-            e.setCancelled(false);
         }
-        if (isBastard(e.getDamaged()))
+        if (isBastard(e.getDamaged())) {
             e.setDamage(e.getDamage() * damageMult);
-        else if (isBastard(e.getPlayer()))
+            if (e.isCancelled() && ignoreCancelled) {
+                e.setCancelled(false);
+            }
+        } else if (isBastard(e.getPlayer())) {
             e.setDamage(e.getDamage() * weaknessMult);
+        }
     }
 
     public static boolean isBastard(Permissible p) {
