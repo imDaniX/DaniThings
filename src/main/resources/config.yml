@@ -51,6 +51,8 @@ things:
   protect_stands: true
   # Item frames and paintings can be broken only by players
   protect_frames: true
+  # Disallow placing spawn eggs into spawners unless player has permission danithings.spawner.<full_egg_type>
+  protect_spawners: true
   # Ender dragon egg drop on every dragon kill, placed at 0, 100, 0 ten seconds after the death
   dragon_egg:
     # chance - chance of the egg to appear; 1.0 - always, 0.0 - never

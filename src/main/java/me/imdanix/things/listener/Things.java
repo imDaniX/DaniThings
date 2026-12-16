@@ -17,6 +17,7 @@
 
 package me.imdanix.things.listener;
 
+import com.destroystokyo.paper.MaterialTags;
 import me.imdanix.things.configuration.ConfigurableListener;
 import me.imdanix.things.events.PlayerDamageEntityEvent;
 import me.imdanix.things.utils.Rnd;
@@ -30,12 +31,14 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
@@ -43,9 +46,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;
+import java.util.Locale;
 
 public class Things extends ConfigurableListener {
-    private boolean fireworkDamage, pvpStatistic, overEnchant, colorRename, protectStands, protectFrames;
+    private boolean fireworkDamage, pvpStatistic, overEnchant, colorRename, protectStands, protectFrames, protectSpawners;
     private double overEnchantStopper, overEnchantSilverfish;
 
     public Things() {
@@ -62,6 +66,7 @@ public class Things extends ConfigurableListener {
         colorRename = cfg.getBoolean("disallow_colored_rename", false);
         protectFrames = cfg.getBoolean("protect_frames", true);
         protectStands = cfg.getBoolean("protect_stands", true);
+        protectSpawners = cfg.getBoolean("protect_spawners", true);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
@@ -168,6 +173,22 @@ public class Things extends ConfigurableListener {
             Bukkit.getPluginManager().callEvent(pE);
             e.setDamage(pE.getDamage());
             e.setCancelled(pE.isCancelled());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPlayerInteract(PlayerInteractEvent event) {
+        if (!protectSpawners) return;
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (event.getClickedBlock() == null || event.getClickedBlock().getType() != Material.SPAWNER) return;
+
+        ItemStack item = event.getItem();
+        if (item == null || !MaterialTags.SPAWN_EGGS.isTagged(item)) return;
+
+        String materialName = item.getType().name().toLowerCase(Locale.ROOT);
+
+        if (event.getPlayer().hasPermission("danithings.spawner." + materialName)) {
+            event.setCancelled(true);
         }
     }
 }
