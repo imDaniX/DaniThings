@@ -19,6 +19,7 @@ package me.imdanix.things.command.commands;
 
 import me.imdanix.things.command.Command;
 import me.imdanix.things.command.FailInfo;
+import me.imdanix.things.modifiers.CommandModifier;
 import me.imdanix.things.modifiers.Modifier;
 import me.imdanix.things.modifiers.Scalable;
 import org.bukkit.command.CommandSender;
@@ -54,13 +55,22 @@ public class ModifierCommand extends Command {
             return;
         }
         Modifier mod = Modifier.modifiers.get(args[0].toLowerCase());
-        if (mod == null) {
-            failed(sender, FailInfo.WRONG_ARG);
-            return;
+        switch (mod) {
+            case null -> {
+                failed(sender, FailInfo.WRONG_ARG);
+            }
+            case CommandModifier commandModifier -> {
+                if (args.length < 2) {
+                    sender.sendMessage(clr("&aСписок модификаторов:&f ") + String.join(", ", commandModifier.getIds()));
+                    return;
+                }
+                if (!commandModifier.setupItem(item, args[1])) {
+                    failed(sender, FailInfo.WRONG_ARG);
+                }
+            }
+            case Scalable scalable when args.length >= 2 ->
+                    player.getInventory().setItemInMainHand(scalable.setupItem(item, getDouble(args[1], false)));
+            default -> mod.setupItem(item);
         }
-        if (args.length >= 2 && mod instanceof Scalable scalable)
-            player.getInventory().setItemInMainHand(scalable.setupItem(item, getDouble(args[1], false)));
-        else
-            mod.setupItem(item);
     }
 }

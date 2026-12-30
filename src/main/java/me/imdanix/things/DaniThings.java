@@ -65,6 +65,7 @@ public final class DaniThings extends JavaPlugin {
         new NoFallModifier();
         new TeleporterModifier();
         new DoubleJumpModifier();
+        new CommandModifier();
 
         config.loadConfigurables();
 

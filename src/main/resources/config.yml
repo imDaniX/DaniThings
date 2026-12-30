@@ -257,6 +257,18 @@ modifiers:
     enabled: true
     modifier: '&9Модификатор&7:&f Двойной прыжок'
 
+  # Map lore lines to console commands. Apply with /modifier command <id>
+  # Placeholders: {player}, {world}, {x}, {y}, {z}
+  # consume - damage damageable items by 1 (honors Unbreaking/Unbreakable), otherwise remove 1 item
+  command:
+    enabled: true
+    items:
+      fly:
+        modifier: '&9Модификатор&7:&f Полёт'
+        consume: true
+        commands:
+          - 'lp user {player} parent addtemp fly 7d'
+
 # Custom dropper/dispenser mechanisms, applied to the held block with /mechanism <filter|pump>
 mechanisms:
   enabled: true
