@@ -60,13 +60,6 @@ things:
     fail: '&8 > &fЯйцо дракона не выпало..'
     # success - broadcast when the egg appeared
     success: '&8 > &fВыпало яйцо дракона!'
-  # Action bar notification for players with danithings.chat.nearby when a chat message has no other recipients
-  chat:
-    enable: false
-    # nearby-cooldown - cooldown between notifications in seconds
-    nearby-cooldown: 30
-    # message - action bar text with legacy '&' color codes
-    message: "&4&lВ радиусе &8[&e&lЛ&8]&4&l никого! Введите &6&l!&4&l в начале для &8[&b&lГ&8]"
   # Per-world explosion tweaks; 'default' is used for worlds that are not listed
   better-explosion:
     default:
