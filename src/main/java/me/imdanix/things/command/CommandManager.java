@@ -26,6 +26,7 @@ public class CommandManager implements CommandExecutor {
     public CommandManager() {
         new GetuuidCommand();
         new ModifierCommand();
+        new MechanismCommand();
         new StatsCommand();
         new BastardCommand();
         new SilentkickCommand();

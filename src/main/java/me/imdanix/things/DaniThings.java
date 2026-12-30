@@ -22,6 +22,7 @@ import me.imdanix.things.command.CommandManager;
 import me.imdanix.things.configuration.SimpleConfiguration;
 import me.imdanix.things.hardmode.HardElytras;
 import me.imdanix.things.listener.*;
+import me.imdanix.things.mechanisms.MechanismListener;
 import me.imdanix.things.modifiers.*;
 import me.imdanix.things.modifiers.hottouch.HotTouchModifier;
 import me.imdanix.things.modifiers.itemsaver.SavingModifier;
@@ -54,6 +55,7 @@ public final class DaniThings extends JavaPlugin {
 
         new Chat();
         new BetterTNT();
+        new MechanismListener();
         new SavingModifier();
         new SpawnerPickModifier();
         new ChancedDurabilityModifier();

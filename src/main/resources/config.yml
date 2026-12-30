@@ -8,7 +8,6 @@ commands:
       - '&7Время игры:&6 %statistic_hours_played% часов'
       - '&7Убийств:&c %statistic_player_kills%'
       - '&7Смертей:&c %statistic_deaths%'
-      - '&7Брак:&f %javascript_marry%'
       - '&9&m                                                                     &f'
   bastard:
     # commands - these commands will be fired from console on /bastard <player> <hours> [reason]
@@ -258,10 +257,8 @@ modifiers:
     enabled: true
     modifier: '&9Модификатор&7:&f Двойной прыжок'
 
-  # TODO
-  food:
-    fast_cerial:
-      enabled: true
-      name: '&6Быстрая каша'
-      food: 3
-      saturation: 4
+# Custom dropper/dispenser mechanisms, applied to the held block with /mechanism <filter|pump>
+mechanisms:
+  enabled: true
+  # Maximum number of lightning rods a pipe pump can push items through
+  pipe-max-length: 32

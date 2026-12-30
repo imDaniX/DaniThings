@@ -18,6 +18,10 @@ commands:
     permission: danithings.command.modifier
     usage: '/<command> <modifier> [settings]'
     description: 'Apply modifier to item'
+  mechanism:
+    permission: danithings.command.mechanism
+    usage: '/<command> <filter|pump>'
+    description: 'Mark held dropper or dispenser as a mechanism'
   stats:
     permission: danithings.command.stats
     usage: '/<command> [player]'
