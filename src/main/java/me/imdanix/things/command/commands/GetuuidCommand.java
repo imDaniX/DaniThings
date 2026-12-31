@@ -17,8 +17,12 @@
 
 package me.imdanix.things.command.commands;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import me.imdanix.things.command.Command;
-import me.imdanix.things.command.FailInfo;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -35,22 +39,25 @@ public class GetuuidCommand extends Command {
         super("getuuid", "&a/getuuid <игрок> &7- Получить UUID &eигрока&7.");
     }
 
-    public void execCommand(CommandSender sender, String[] args) {
-        if (args.length != 1) {
-            failed(sender, FailInfo.WRONG_ARG);
-            return;
-        }
-        if (!sender.hasPermission("danithings.command.getuuid")) {
-            failed(sender, FailInfo.NO_PERMISSION);
-            return;
-        }
-        String id = getUUID(args[0]).toString();
+    @Override
+    public LiteralCommandNode<CommandSourceStack> build() {
+        return literal()
+                .then(Commands.argument("player", StringArgumentType.word())
+                        .suggests(Command::suggestPlayers)
+                        .executes(this::execute))
+                .build();
+    }
+
+    private int execute(CommandContext<CommandSourceStack> ctx) {
+        CommandSender sender = ctx.getSource().getSender();
+        String id = getUUID(StringArgumentType.getString(ctx, "player")).toString();
         if (sender instanceof Player) {
             sender.sendMessage(clr("&bGetUUID> &fНажмите &eшифт+лкм&f по надписи ниже, чтобы ввести её в чат"));
             sender.sendMessage(Component.text(id).insertion(id));
         } else {
             sender.sendMessage(id);
         }
+        return SINGLE_SUCCESS;
     }
 
     private static UUID getUUID(String p) {

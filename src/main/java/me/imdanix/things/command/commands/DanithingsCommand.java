@@ -17,39 +17,51 @@
 
 package me.imdanix.things.command.commands;
 
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import me.imdanix.things.DaniThings;
 import me.imdanix.things.command.Command;
-import me.imdanix.things.command.FailInfo;
 import org.bukkit.command.CommandSender;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static me.imdanix.things.utils.Utils.clr;
 
 public class DanithingsCommand extends Command {
-    private final List<String> info;
+    private static final String HEADER = clr("&6DaniThings by imDaniX just for fun.");
+    private static final String RELOAD_INFO = clr("&a/danithings reload &7- Перезагрузить файл конфигураций.");
 
-    public DanithingsCommand() {
+    private final List<Command> commands;
+
+    public DanithingsCommand(List<Command> commands) {
         super("danithings", "&a/danithings &7- Открыть список команд плагина.");
-        List<String> info = new ArrayList<>();
-        info.add(clr("&6DaniThings by imDaniX just for fun."));
-        info.add(clr("&a/danithings reload &7- Перезагрузить файл конфигураций."));
-        Command.commands.values().forEach(c -> info.add(c.getDescription()));
-        this.info = info;
+        this.commands = commands;
     }
 
     @Override
-    public void execCommand(CommandSender sender, String[] args) {
-        if (args.length == 0 || !args[0].equalsIgnoreCase("reload"))
-            info.forEach(sender::sendMessage);
-        else {
-            if (!sender.hasPermission("danithings.command.reload")) {
-                failed(sender, FailInfo.NO_PERMISSION);
-                return;
-            }
-            DaniThings.config.reloadConfig();
-            sender.sendMessage(clr("&bDaniThings>&f Плагин был &aуспешно&f перезагружен."));
-        }
+    public LiteralCommandNode<CommandSourceStack> build() {
+        return literal()
+                .executes(ctx -> {
+                    CommandSender sender = ctx.getSource().getSender();
+                    sender.sendMessage(HEADER);
+                    if (sender.hasPermission("danithings.command.reload")) {
+                        sender.sendMessage(RELOAD_INFO);
+                    }
+                    for (Command command : commands) {
+                        if (command.canUse(sender)) {
+                            sender.sendMessage(command.getDescription());
+                        }
+                    }
+                    return SINGLE_SUCCESS;
+                })
+                .then(Commands.literal("reload")
+                        .requires(source -> source.getSender().hasPermission("danithings.command.reload"))
+                        .executes(ctx -> {
+                            DaniThings.config.reloadConfig();
+                            ctx.getSource().getSender().sendMessage(clr("&bDaniThings>&f Плагин был &aуспешно&f перезагружен."));
+                            return SINGLE_SUCCESS;
+                        }))
+                .build();
     }
 }

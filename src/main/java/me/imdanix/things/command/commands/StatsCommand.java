@@ -17,10 +17,16 @@
 
 package me.imdanix.things.command.commands;
 
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
+import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.configuration.ConfigurableCommand;
 import me.imdanix.things.hooks.Hooks;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -43,29 +49,30 @@ public class StatsCommand extends ConfigurableCommand {
     }
 
     @Override
-    public void execCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("danithings.command.stats")) {
-            sender.sendMessage(FailInfo.NO_PERMISSION.toString());
-            return;
-        }
-        if (args.length == 0) {
-            if (!(sender instanceof Player p)) {
-                failed(sender, FailInfo.NO_CONSOLE);
-                return;
-            }
-            stats.forEach(l -> sender.sendMessage(Hooks.PAPI_HOOK.setPlaceholders(p, l)));
-        } else {
-            if (!sender.hasPermission("danithings.command.stats.other")) {
-                failed(sender, FailInfo.NO_PERMISSION);
-                return;
-            }
-            Player p = Bukkit.getPlayerExact(args[0]);
-            if (p == null) {
-                failed(sender, FailInfo.OFFLINE_PLAYER);
-                return;
-            }
-            stats.forEach(l -> sender.sendMessage(clr(Hooks.PAPI_HOOK.setPlaceholders(p, l))));
-        }
+    public LiteralCommandNode<CommandSourceStack> build() {
+        return literal()
+                .executes(this::showSelf)
+                .then(Commands.argument("player", ArgumentTypes.player())
+                        .requires(source -> source.getSender().hasPermission("danithings.command.stats.other"))
+                        .executes(this::showOther))
+                .build();
     }
 
+    private int showSelf(CommandContext<CommandSourceStack> ctx) {
+        CommandSender sender = ctx.getSource().getSender();
+        if (!(sender instanceof Player p)) {
+            return failed(sender, FailInfo.NO_CONSOLE);
+        }
+        stats.forEach(l -> sender.sendMessage(Hooks.PAPI_HOOK.setPlaceholders(p, l)));
+        return SINGLE_SUCCESS;
+    }
+
+    private int showOther(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSender sender = ctx.getSource().getSender();
+        Player p = ctx.getArgument("player", PlayerSelectorArgumentResolver.class)
+                .resolve(ctx.getSource())
+                .getFirst();
+        stats.forEach(l -> sender.sendMessage(clr(Hooks.PAPI_HOOK.setPlaceholders(p, l))));
+        return SINGLE_SUCCESS;
+    }
 }

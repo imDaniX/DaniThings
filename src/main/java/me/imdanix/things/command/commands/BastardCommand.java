@@ -17,6 +17,13 @@
 
 package me.imdanix.things.command.commands;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
+import me.imdanix.things.command.Command;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.configuration.ConfigurableCommand;
 import me.imdanix.things.listener.Bastard;
@@ -29,6 +36,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -58,89 +66,84 @@ public class BastardCommand extends ConfigurableCommand {
     }
 
     @Override
-    public void execCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("danithings.command.bastard")) {
-            failed(sender, FailInfo.NO_PERMISSION);
-            return;
+    public LiteralCommandNode<CommandSourceStack> build() {
+        return literal()
+                .then(Commands.argument("player", StringArgumentType.word())
+                        .suggests(Command::suggestPlayers)
+                        .executes(this::show)
+                        .then(Commands.argument("hours", IntegerArgumentType.integer(1))
+                                .requires(source -> source.getSender().hasPermission("danithings.command.bastard.set"))
+                                .executes(ctx -> set(ctx, null))
+                                .then(Commands.argument("reason", StringArgumentType.greedyString())
+                                        .executes(ctx -> set(ctx, StringArgumentType.getString(ctx, "reason"))))))
+                .build();
+    }
+
+    private int show(CommandContext<CommandSourceStack> ctx) {
+        CommandSender sender = ctx.getSource().getSender();
+        if (!sender.hasPermission("danithings.command.bastard.show")) {
+            return failed(sender, FailInfo.NO_PERMISSION);
         }
-        if (args.length < 1) {
-            failed(sender, FailInfo.WRONG_ARG);
-            return;
+        String targetName = StringArgumentType.getString(ctx, "player");
+        Player p = Bukkit.getPlayerExact(targetName);
+        if (p == null) {
+            return failed(sender, FailInfo.OFFLINE_PLAYER);
         }
-        if (args.length == 1) {
-            if (!sender.hasPermission("danithings.command.bastard.show")) {
-                failed(sender, FailInfo.NO_PERMISSION);
-                return;
-            }
-            Player p = Bukkit.getPlayerExact(args[0]);
-            if (p == null) {
-                failed(sender, FailInfo.OFFLINE_PLAYER);
-                return;
-            }
-            if (!Bastard.isBastard(p)) {
-                sender.sendMessage(clr("&cОшибка>&f Данный игрок не является бастардом!"));
-                sender.sendMessage(getDescription());
-                return;
-            }
-            p.addPotionEffect(GLOW);
-            Location loc = p.getLocation();
-            String x = Integer.toString(loc.getBlockX());
-            String y = Integer.toString(loc.getBlockY());
-            String z = Integer.toString(loc.getBlockZ());
-            String world = loc.getWorld().getName();
-            location.forEach(line -> sender.sendMessage(line
-                    .replace("{player}", p.getName())
-                    .replace("{x}", x)
-                    .replace("{y}", y)
-                    .replace("{z}", z)
-                    .replace("{world}", world)));
-            locationCommands.forEach(c -> Bukkit.dispatchCommand(
-                    Bukkit.getConsoleSender(),
-                    c.replace("{player}", p.getName())
-                            .replace("{sender}", sender.getName())
-                            .replace("{x}", x)
-                            .replace("{y}", y)
-                            .replace("{z}", z)
-                            .replace("{world}", world)
-            ));
-        } else {
-            if (!sender.hasPermission("danithings.command.bastard.set")) {
-                failed(sender, FailInfo.NO_PERMISSION);
-                return;
-            }
-            int hours;
-            try {
-                hours = Integer.parseInt(args[1]);
-            } catch (NumberFormatException e) {
-                hours = 0;
-            }
-            if (hours <= 0) {
-                sender.sendMessage(clr("&a/bastard <игрок> <часы> [причина] &7 - Выдать &eигроку&7 бастарда на некоторое &eвремя&f."));
-                return;
-            }
-            Player p = Bukkit.getPlayerExact(args[0]);
-            if (p == null)
-                sender.sendMessage(clr("&cПредупреждение>&f Данный игрок в настоящее время оффлайн."));
-            String name = p == null ? args[0] : p.getName();
-            String hoursText = Integer.toString(hours);
-            commands.forEach(c -> Bukkit.dispatchCommand(
-                    Bukkit.getConsoleSender(),
-                    c.replace("{player}", name).replace("{hours}", hoursText)
-            ));
-            if (args.length == 2) {
-                if (!broadcast.isEmpty())
-                    Utils.broadcast(broadcast
-                            .replace("{player}", name)
-                            .replace("{hours}", hoursText));
-            } else {
-                args[0] = "";
-                args[1] = "";
-                if (!broadcastReason.isEmpty())
-                    Utils.broadcast(broadcastReason
-                            .replace("{player}", name)
-                            .replace("{hours}", hoursText)
-                            .replace("{reason}", clr(String.join(" ", args).substring(2))));
-            }
+        if (!Bastard.isBastard(p)) {
+            sender.sendMessage(clr("&cОшибка>&f Данный игрок не является бастардом!"));
+            sender.sendMessage(getDescription());
+            return 0;
         }
+        p.addPotionEffect(GLOW);
+        Location loc = p.getLocation();
+        String x = Integer.toString(loc.getBlockX());
+        String y = Integer.toString(loc.getBlockY());
+        String z = Integer.toString(loc.getBlockZ());
+        String world = loc.getWorld().getName();
+        location.forEach(line -> sender.sendMessage(line
+                .replace("{player}", p.getName())
+                .replace("{x}", x)
+                .replace("{y}", y)
+                .replace("{z}", z)
+                .replace("{world}", world)));
+        locationCommands.forEach(c -> Bukkit.dispatchCommand(
+                Bukkit.getConsoleSender(),
+                c.replace("{player}", p.getName())
+                        .replace("{sender}", sender.getName())
+                        .replace("{x}", x)
+                        .replace("{y}", y)
+                        .replace("{z}", z)
+                        .replace("{world}", world)
+        ));
+        return SINGLE_SUCCESS;
+    }
+
+    private int set(CommandContext<CommandSourceStack> ctx, @Nullable String reason) {
+        CommandSender sender = ctx.getSource().getSender();
+        String targetName = StringArgumentType.getString(ctx, "player");
+        int hours = IntegerArgumentType.getInteger(ctx, "hours");
+        Player p = Bukkit.getPlayerExact(targetName);
+        if (p == null) {
+            sender.sendMessage(clr("&cПредупреждение>&f Данный игрок в настоящее время оффлайн."));
+        }
+        String name = p == null ? targetName : p.getName();
+        String hoursText = Integer.toString(hours);
+        commands.forEach(c -> Bukkit.dispatchCommand(
+                Bukkit.getConsoleSender(),
+                c.replace("{player}", name).replace("{hours}", hoursText)
+        ));
+        if (reason == null) {
+            if (!broadcast.isEmpty()) {
+                Utils.broadcast(broadcast
+                        .replace("{player}", name)
+                        .replace("{hours}", hoursText));
+            }
+        } else if (!broadcastReason.isEmpty()) {
+            Utils.broadcast(broadcastReason
+                    .replace("{player}", name)
+                    .replace("{hours}", hoursText)
+                    .replace("{reason}", clr(reason)));
+        }
+        return SINGLE_SUCCESS;
     }
 }

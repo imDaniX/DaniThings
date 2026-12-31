@@ -17,7 +17,7 @@
 
 package me.imdanix.things;
 
-import me.imdanix.things.command.Command;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import me.imdanix.things.command.CommandManager;
 import me.imdanix.things.configuration.SimpleConfiguration;
 import me.imdanix.things.hardmode.HardElytras;
@@ -35,8 +35,6 @@ import org.bukkit.World;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.Objects;
-
 public final class DaniThings extends JavaPlugin {
     public static JavaPlugin PLUGIN;
     public static SimpleConfiguration config;
@@ -47,8 +45,7 @@ public final class DaniThings extends JavaPlugin {
         config = new SimpleConfiguration("config");
 
         CommandManager cmd = new CommandManager();
-        for (String name : Command.commands.keySet())
-            Objects.requireNonNull(getCommand(name), () -> "Command " + name + " is missing in plugin.yml").setExecutor(cmd);
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> cmd.register(event.registrar()));
 
         new Bastard();
         new Things();

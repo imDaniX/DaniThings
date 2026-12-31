@@ -1,5 +1,8 @@
 package me.imdanix.things.command.commands;
 
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.configuration.ConfigurableCommand;
 import net.kyori.adventure.text.Component;
@@ -36,14 +39,16 @@ public class MapCommand extends ConfigurableCommand {
     }
 
     @Override
-    public void execCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("danithings.command.map")) {
-            failed(sender, FailInfo.NO_PERMISSION);
-            return;
-        }
+    public LiteralCommandNode<CommandSourceStack> build() {
+        return literal()
+                .executes(this::execute)
+                .build();
+    }
+
+    private int execute(CommandContext<CommandSourceStack> ctx) {
+        CommandSender sender = ctx.getSource().getSender();
         if (!(sender instanceof Player player)) {
-            failed(sender, FailInfo.NO_CONSOLE);
-            return;
+            return failed(sender, FailInfo.NO_CONSOLE);
         }
 
         Location loc = player.getLocation();
@@ -52,11 +57,11 @@ public class MapCommand extends ConfigurableCommand {
             if (!restrictedMessage.isEmpty()) {
                 player.sendMessage(restrictedMessage);
             }
-            return;
+            return SINGLE_SUCCESS;
         }
 
         if (message.isEmpty()) {
-            return;
+            return SINGLE_SUCCESS;
         }
 
         String x = Integer.toString(loc.getBlockX());
@@ -80,5 +85,6 @@ public class MapCommand extends ConfigurableCommand {
                     .replacement(Component.text(link).clickEvent(ClickEvent.openUrl(link))));
         }
         player.sendMessage(component);
+        return SINGLE_SUCCESS;
     }
 }

@@ -6,7 +6,7 @@
 
     <groupId>me.imdanix.plugin</groupId>
     <artifactId>DaniThings</artifactId>
-    <version>4.5.0</version>
+    <version>5.0.0</version>
     <packaging>jar</packaging>
 
     <name>DaniThings</name>

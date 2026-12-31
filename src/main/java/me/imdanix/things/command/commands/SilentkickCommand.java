@@ -17,15 +17,19 @@
 
 package me.imdanix.things.command.commands;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
+import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import me.imdanix.things.command.Command;
-import me.imdanix.things.command.FailInfo;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import java.util.Arrays;
+import org.jetbrains.annotations.Nullable;
 
 public class SilentkickCommand extends Command {
     public SilentkickCommand() {
@@ -33,24 +37,31 @@ public class SilentkickCommand extends Command {
     }
 
     @Override
-    public void execCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("danithings.command.silentkick")) {
-            failed(sender, FailInfo.NO_PERMISSION);
-            return;
+    public LiteralCommandNode<CommandSourceStack> build() {
+        return literal()
+                .executes(ctx -> {
+                    ctx.getSource().getSender().sendMessage(getDescription());
+                    return SINGLE_SUCCESS;
+                })
+                .then(Commands.argument("player", ArgumentTypes.player())
+                        .executes(ctx -> kick(ctx, null))
+                        .then(Commands.argument("reason", StringArgumentType.greedyString())
+                                .executes(ctx -> kick(ctx, StringArgumentType.getString(ctx, "reason")))))
+                .build();
+    }
+
+    private int kick(
+            CommandContext<CommandSourceStack> ctx,
+            @Nullable String reason
+    ) throws CommandSyntaxException {
+        Player target = ctx.getArgument("player", PlayerSelectorArgumentResolver.class)
+                .resolve(ctx.getSource())
+                .getFirst();
+        if (reason != null) {
+            target.kick(LegacyComponentSerializer.legacyAmpersand().deserialize(reason));
+        } else {
+            target.kick(Component.empty());
         }
-        if (args.length == 0) {
-            sender.sendMessage(getDescription());
-            return;
-        }
-        for (Player pl : Bukkit.getOnlinePlayers()) {
-            if (pl.getName().equalsIgnoreCase(args[0])) {
-                if (args.length > 1) {
-                    String reason = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-                    pl.kick(LegacyComponentSerializer.legacyAmpersand().deserialize(reason));
-                } else pl.kick(Component.empty());
-                return;
-            }
-        }
-        failed(sender, FailInfo.OFFLINE_PLAYER);
+        return SINGLE_SUCCESS;
     }
 }

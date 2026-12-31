@@ -5,36 +5,3 @@ api-version: '${paper.api-version}'
 softdepend: [PlaceholderAPI, Essentials]
 authors: [imDaniX]
 description: ${project.description}
-commands:
-  danithings:
-    permission: danithings.command.danithings
-    usage: '/<command>'
-    description: 'DaniThings main command'
-  getuuid:
-    permission: danithings.command.getuuid
-    usage: '/<command> <player>'
-    description: 'Get UUID of offline player'
-  modifier:
-    permission: danithings.command.modifier
-    usage: '/<command> <modifier> [settings]'
-    description: 'Apply modifier to item'
-  mechanism:
-    permission: danithings.command.mechanism
-    usage: '/<command> <filter|pump>'
-    description: 'Mark held dropper or dispenser as a mechanism'
-  stats:
-    permission: danithings.command.stats
-    usage: '/<command> [player]'
-    description: 'Get player stats'
-  bastard:
-    permission: danithings.command.bastard
-    usage: '/<command> <player>'
-    description: 'Get location of bastard'
-  silentkick:
-    permission: danithings.command.silentkick
-    usage: '/<command> <player> [reason]'
-    description: 'Silently kick player'
-  map:
-    permission: danithings.command.map
-    usage: '/<command>'
-    description: 'Get link to the webmap at your location'

@@ -1,5 +1,9 @@
 package me.imdanix.things.command.commands;
 
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import me.imdanix.things.command.Command;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.mechanisms.Mechanisms;
@@ -9,8 +13,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.Locale;
-
 import static me.imdanix.things.utils.Utils.clr;
 
 public class MechanismCommand extends Command {
@@ -19,48 +21,46 @@ public class MechanismCommand extends Command {
     }
 
     @Override
-    public void execCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("danithings.command.mechanism")) {
-            failed(sender, FailInfo.NO_PERMISSION);
-            return;
-        }
+    public LiteralCommandNode<CommandSourceStack> build() {
+        return literal()
+                .executes(ctx -> {
+                    ctx.getSource().getSender().sendMessage(getDescription());
+                    return SINGLE_SUCCESS;
+                })
+                .then(Commands.literal("filter")
+                        .executes(ctx -> apply(ctx, "filter", Mechanisms.FILTER_KEY)))
+                .then(Commands.literal("pump")
+                        .executes(ctx -> apply(ctx, "pump", Mechanisms.PIPE_PUMP_KEY)))
+                .build();
+    }
+
+    private int apply(
+            CommandContext<CommandSourceStack> ctx,
+            String type,
+            NamespacedKey key
+    ) {
+        CommandSender sender = ctx.getSource().getSender();
         if (!(sender instanceof Player player)) {
-            failed(sender, FailInfo.NO_CONSOLE);
-            return;
-        }
-        if (args.length == 0) {
-            sender.sendMessage(getDescription());
-            return;
+            return failed(sender, FailInfo.NO_CONSOLE);
         }
 
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.isEmpty()) {
-            failed(sender, FailInfo.EMPTY_HAND);
-            return;
+            return failed(sender, FailInfo.EMPTY_HAND);
         }
         if (!Mechanisms.isMechanismBlock(item.getType())) {
             sender.sendMessage(clr("&c&lОшибка>&f Возьмите раздатчик или выбрасыватель в основную руку."));
-            return;
-        }
-
-        String type = args[0].toLowerCase(Locale.ROOT);
-        NamespacedKey key = switch (type) {
-            case "filter" -> Mechanisms.FILTER_KEY;
-            case "pump" -> Mechanisms.PIPE_PUMP_KEY;
-            default -> null;
-        };
-        if (key == null) {
-            failed(sender, FailInfo.WRONG_ARG);
-            return;
+            return 0;
         }
 
         if (Boolean.TRUE.equals(item.getPersistentDataContainer().get(key, PersistentDataType.BOOLEAN))) {
             sender.sendMessage(clr("&bMechanisms>&f Предмет уже помечен как &e" + type + "&f."));
-            return;
+            return 0;
         }
 
         item.editPersistentDataContainer(pdc -> pdc.set(key, PersistentDataType.BOOLEAN, true));
         player.getInventory().setItemInMainHand(item);
         sender.sendMessage(clr("&bMechanisms>&f Предмет помечен как &a" + type + "&f."));
+        return SINGLE_SUCCESS;
     }
 }

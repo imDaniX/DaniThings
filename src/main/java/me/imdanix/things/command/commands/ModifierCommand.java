@@ -17,6 +17,14 @@
 
 package me.imdanix.things.command.commands;
 
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import me.imdanix.things.command.Command;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.modifiers.CommandModifier;
@@ -26,8 +34,11 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.ToIntBiFunction;
+
 import static me.imdanix.things.utils.Utils.clr;
-import static me.imdanix.things.utils.Utils.getDouble;
 
 public class ModifierCommand extends Command {
     public ModifierCommand() {
@@ -35,42 +46,74 @@ public class ModifierCommand extends Command {
     }
 
     @Override
-    public void execCommand(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("danithings.command.modifier")) {
-            failed(sender, FailInfo.NO_PERMISSION);
-            return;
+    public LiteralCommandNode<CommandSourceStack> build() {
+        LiteralArgumentBuilder<CommandSourceStack> root = literal()
+                .executes(ctx -> {
+                    CommandSender sender = ctx.getSource().getSender();
+                    sender.sendMessage(getDescription());
+                    sender.sendMessage(clr("&aСписок модификаторов:&f ") + String.join(", ", Modifier.modifiers.keySet()));
+                    return SINGLE_SUCCESS;
+                });
+
+        Modifier.modifiers.forEach((id, mod) -> root.then(buildModifier(id, mod)));
+        return root.build();
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> buildModifier(String id, Modifier mod) {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal(id);
+        if (mod instanceof CommandModifier commandModifier) {
+            return node
+                    .executes(ctx -> {
+                        ctx.getSource().getSender().sendMessage(clr("&aСписок модификаторов:&f ") + String.join(", ", commandModifier.getIds()));
+                        return SINGLE_SUCCESS;
+                    })
+                    .then(Commands.argument("id", StringArgumentType.word())
+                            .suggests((ctx, builder) -> suggestCommandIds(commandModifier, builder))
+                            .executes(ctx -> apply(ctx.getSource().getSender(), (player, item) -> {
+                                if (!commandModifier.setupItem(item, StringArgumentType.getString(ctx, "id"))) {
+                                    return failed(player, FailInfo.WRONG_ARG);
+                                }
+                                return SINGLE_SUCCESS;
+                            })));
         }
+        node.executes(ctx -> apply(ctx.getSource().getSender(), (player, item) -> {
+            mod.setupItem(item);
+            return SINGLE_SUCCESS;
+        }));
+        if (mod instanceof Scalable scalable) {
+            node.then(Commands.argument("value", DoubleArgumentType.doubleArg(0))
+                    .executes(ctx -> {
+                        double value = DoubleArgumentType.getDouble(ctx, "value");
+                        return apply(ctx.getSource().getSender(), (player, item) -> {
+                            player.getInventory().setItemInMainHand(scalable.setupItem(item, value));
+                            return SINGLE_SUCCESS;
+                        });
+                    }));
+        }
+        return node;
+    }
+
+    private int apply(CommandSender sender, ToIntBiFunction<Player, ItemStack> action) {
         if (!(sender instanceof Player player)) {
-            failed(sender, FailInfo.NO_CONSOLE);
-            return;
-        }
-        if (args.length == 0) {
-            sender.sendMessage(getDescription());
-            sender.sendMessage(clr("&aСписок модификаторов:&f ") + String.join(", ", Modifier.modifiers.keySet()));
-            return;
+            return failed(sender, FailInfo.NO_CONSOLE);
         }
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType().isAir()) {
-            failed(sender, FailInfo.EMPTY_HAND);
-            return;
+            return failed(sender, FailInfo.EMPTY_HAND);
         }
-        Modifier mod = Modifier.modifiers.get(args[0].toLowerCase());
-        switch (mod) {
-            case null -> {
-                failed(sender, FailInfo.WRONG_ARG);
+        return action.applyAsInt(player, item);
+    }
+
+    private static CompletableFuture<Suggestions> suggestCommandIds(
+            CommandModifier commandModifier,
+            SuggestionsBuilder builder
+    ) {
+        String remaining = builder.getRemainingLowerCase();
+        for (String commandId : commandModifier.getIds()) {
+            if (commandId.toLowerCase(Locale.ROOT).startsWith(remaining)) {
+                builder.suggest(commandId);
             }
-            case CommandModifier commandModifier -> {
-                if (args.length < 2) {
-                    sender.sendMessage(clr("&aСписок модификаторов:&f ") + String.join(", ", commandModifier.getIds()));
-                    return;
-                }
-                if (!commandModifier.setupItem(item, args[1])) {
-                    failed(sender, FailInfo.WRONG_ARG);
-                }
-            }
-            case Scalable scalable when args.length >= 2 ->
-                    player.getInventory().setItemInMainHand(scalable.setupItem(item, getDouble(args[1], false)));
-            default -> mod.setupItem(item);
         }
+        return builder.buildFuture();
     }
 }

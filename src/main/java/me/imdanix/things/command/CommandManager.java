@@ -17,34 +17,30 @@
 
 package me.imdanix.things.command;
 
+import io.papermc.paper.command.brigadier.Commands;
 import me.imdanix.things.command.commands.*;
-import org.bukkit.command.CommandExecutor;
-import org.bukkit.command.CommandSender;
-import org.jetbrains.annotations.NotNull;
 
-public class CommandManager implements CommandExecutor {
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class CommandManager {
+    private final List<Command> commands = new ArrayList<>();
+
     public CommandManager() {
-        new GetuuidCommand();
-        new ModifierCommand();
-        new MechanismCommand();
-        new StatsCommand();
-        new BastardCommand();
-        new SilentkickCommand();
-        new MapCommand();
-        new DanithingsCommand();
+        commands.add(new GetuuidCommand());
+        commands.add(new ModifierCommand());
+        commands.add(new MechanismCommand());
+        commands.add(new StatsCommand());
+        commands.add(new BastardCommand());
+        commands.add(new SilentkickCommand());
+        commands.add(new MapCommand());
+        commands.add(new DanithingsCommand(Collections.unmodifiableList(commands)));
     }
 
-    @Override
-    public boolean onCommand(
-            @NotNull CommandSender s,
-            @NotNull org.bukkit.command.Command cmd,
-            @NotNull String label,
-            @NotNull String @NotNull [] args
-    ) {
-        Command sCmd = Command.commands.get(cmd.getName());
-        if (sCmd != null) {
-            sCmd.execCommand(s, args);
+    public void register(Commands registrar) {
+        for (Command command : commands) {
+            registrar.register(command.build(), command.getDescription());
         }
-        return true;
     }
 }
