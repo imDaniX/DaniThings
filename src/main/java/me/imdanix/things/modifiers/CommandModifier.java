@@ -43,8 +43,13 @@ public class CommandModifier extends Modifier {
                     continue;
                 }
                 String lore = clr(rawLore);
+                String permission = section.getString("permission");
+                if (permission != null && permission.isEmpty()) {
+                    permission = null;
+                }
                 Entry entry = new Entry(
                         lore,
+                        permission,
                         section.getBoolean("consume", false),
                         List.copyOf(commands)
                 );
@@ -73,6 +78,9 @@ public class CommandModifier extends Modifier {
         ItemStack item = player.getInventory().getItem(hand);
         Entry entry = findEntry(item);
         if (entry == null) {
+            return;
+        }
+        if (entry.permission() != null && !player.hasPermission(entry.permission())) {
             return;
         }
         event.setCancelled(true);
@@ -146,5 +154,5 @@ public class CommandModifier extends Modifier {
         return byId.keySet();
     }
 
-    private record Entry(String lore, boolean consume, List<String> commands) { }
+    private record Entry(String lore, @Nullable String permission, boolean consume, List<String> commands) { }
 }

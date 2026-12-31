@@ -266,7 +266,8 @@ modifiers:
 
   # Map lore lines to console commands. Apply with /modifier command <id>
   # Placeholders: {player}, {world}, {x}, {y}, {z}
-  # consume - damage damageable items by 1 (honors Unbreaking/Unbreakable), otherwise remove 1 item
+  # permission - optional permission required to trigger the item
+  # consume - damage damageable items by 1, otherwise remove 1 item
   command:
     enabled: true
     items:
