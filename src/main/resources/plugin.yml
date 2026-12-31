@@ -34,3 +34,7 @@ commands:
     permission: danithings.command.silentkick
     usage: '/<command> <player> [reason]'
     description: 'Silently kick player'
+  map:
+    permission: danithings.command.map
+    usage: '/<command>'
+    description: 'Get link to the webmap at your location'

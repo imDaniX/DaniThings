@@ -41,7 +41,7 @@ public class BastardCommand extends ConfigurableCommand {
             0
     );
 
-    private List<String> commands, location;
+    private List<String> commands, location, locationCommands;
     private String broadcast, broadcastReason;
 
     public BastardCommand() {
@@ -52,6 +52,7 @@ public class BastardCommand extends ConfigurableCommand {
     public void load(@NotNull ConfigurationSection cfg) {
         this.commands = cfg.getStringList("commands");
         this.location = clr(cfg.getStringList("location"));
+        this.locationCommands = cfg.getStringList("location_commands");
         this.broadcast = clr(cfg.getString("broadcast"));
         this.broadcastReason = clr(cfg.getString("broadcast_reason"));
     }
@@ -83,12 +84,25 @@ public class BastardCommand extends ConfigurableCommand {
             }
             p.addPotionEffect(GLOW);
             Location loc = p.getLocation();
+            String x = Integer.toString(loc.getBlockX());
+            String y = Integer.toString(loc.getBlockY());
+            String z = Integer.toString(loc.getBlockZ());
+            String world = loc.getWorld().getName();
             location.forEach(line -> sender.sendMessage(line
                     .replace("{player}", p.getName())
-                    .replace("{x}", Integer.toString(loc.getBlockX()))
-                    .replace("{y}", Integer.toString(loc.getBlockY()))
-                    .replace("{z}", Integer.toString(loc.getBlockZ()))
-                    .replace("{world}", loc.getWorld().getName())));
+                    .replace("{x}", x)
+                    .replace("{y}", y)
+                    .replace("{z}", z)
+                    .replace("{world}", world)));
+            locationCommands.forEach(c -> Bukkit.dispatchCommand(
+                    Bukkit.getConsoleSender(),
+                    c.replace("{player}", p.getName())
+                            .replace("{sender}", sender.getName())
+                            .replace("{x}", x)
+                            .replace("{y}", y)
+                            .replace("{z}", z)
+                            .replace("{world}", world)
+            ));
         } else {
             if (!sender.hasPermission("danithings.command.bastard.set")) {
                 failed(sender, FailInfo.NO_PERMISSION);

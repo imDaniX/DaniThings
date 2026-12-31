@@ -30,6 +30,7 @@ public class CommandManager implements CommandExecutor {
         new StatsCommand();
         new BastardCommand();
         new SilentkickCommand();
+        new MapCommand();
         new DanithingsCommand();
     }
 
