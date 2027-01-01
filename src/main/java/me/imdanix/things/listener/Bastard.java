@@ -17,6 +17,7 @@
 
 package me.imdanix.things.listener;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.ConfigurableListener;
 import me.imdanix.things.events.PlayerDamageEntityEvent;
 import org.bukkit.configuration.ConfigurationSection;
@@ -31,8 +32,8 @@ public class Bastard extends ConfigurableListener {
     private boolean ignoreCancelled;
     private double damageMult, weaknessMult;
 
-    public Bastard() {
-        super("things.bastard");
+    public Bastard(DaniThings plugin) {
+        super(plugin, "things.bastard");
     }
 
     @Override

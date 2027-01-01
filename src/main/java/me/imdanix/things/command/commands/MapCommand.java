@@ -5,6 +5,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.configuration.ConfigurableCommand;
+import me.imdanix.things.configuration.SimpleConfiguration;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -25,15 +26,15 @@ public class MapCommand extends ConfigurableCommand {
     private boolean whitelist;
     private Set<String> worlds = Set.of();
 
-    public MapCommand() {
-        super("map", "&a/map &7- Получить ссылку на веб-карту с вашими координатами.");
+    public MapCommand(SimpleConfiguration config) {
+        super(config, "map", "&a/map &7- Получить ссылку на веб-карту с вашими координатами.");
     }
 
     @Override
     public void load(@NotNull ConfigurationSection cfg) {
         this.url = cfg.getString("url", "");
-        this.message = clr(cfg.getString("message", "&b&lКарта>&f {url}"));
-        this.restrictedMessage = clr(cfg.getString("restricted_message", "&c&lОшибка>&f Карта недоступна в этом мире."));
+        this.message = clr(cfg.getString("message", "&b&lКарта>&r {url}"));
+        this.restrictedMessage = clr(cfg.getString("restricted_message", "&c&lОшибка>&r Карта недоступна в этом мире."));
         this.whitelist = cfg.getBoolean("whitelist", false);
         this.worlds = Set.copyOf(cfg.getStringList("worlds"));
     }

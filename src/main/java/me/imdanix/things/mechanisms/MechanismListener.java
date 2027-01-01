@@ -4,6 +4,7 @@ import io.papermc.paper.event.block.BlockPreDispenseEvent;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.ConfigurableListener;
 import org.bukkit.*;
 import org.bukkit.block.*;
@@ -38,8 +39,8 @@ public final class MechanismListener extends ConfigurableListener {
     private boolean enabled;
     private int pipeMaxLength = 16;
 
-    public MechanismListener() {
-        super("mechanisms");
+    public MechanismListener(DaniThings plugin) {
+        super(plugin, "mechanisms");
     }
 
     @Override

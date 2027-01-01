@@ -18,6 +18,7 @@
 package me.imdanix.things.listener;
 
 import com.destroystokyo.paper.MaterialTags;
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.ConfigurableListener;
 import me.imdanix.things.events.PlayerDamageEntityEvent;
 import me.imdanix.things.utils.Rnd;
@@ -52,8 +53,8 @@ public class Things extends ConfigurableListener {
     private boolean fireworkDamage, pvpStatistic, overEnchant, colorRename, protectStands, protectFrames, protectSpawners;
     private double overEnchantStopper, overEnchantSilverfish;
 
-    public Things() {
-        super("things");
+    public Things(DaniThings plugin) {
+        super(plugin, "things");
     }
 
     @Override

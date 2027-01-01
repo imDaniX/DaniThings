@@ -18,29 +18,40 @@
 package me.imdanix.things.command;
 
 import io.papermc.paper.command.brigadier.Commands;
+import me.imdanix.things.Automessages;
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.command.commands.*;
+import me.imdanix.things.configuration.SimpleConfiguration;
+import me.imdanix.things.modifiers.Modifier;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public class CommandManager {
     private final List<Command> commands = new ArrayList<>();
 
-    public CommandManager() {
+    public CommandManager(
+            DaniThings plugin,
+            Automessages automessages,
+            Map<String, Modifier> modifiers
+    ) {
+        SimpleConfiguration config = plugin.config();
         commands.add(new GetuuidCommand());
-        commands.add(new ModifierCommand());
+        commands.add(new ModifierCommand(modifiers));
         commands.add(new MechanismCommand());
-        commands.add(new StatsCommand());
-        commands.add(new BastardCommand());
+        commands.add(new StatsCommand(config));
+        commands.add(new BastardCommand(config));
         commands.add(new SilentkickCommand());
-        commands.add(new MapCommand());
-        commands.add(new DanithingsCommand(Collections.unmodifiableList(commands)));
+        commands.add(new MapCommand(config));
+        commands.add(new AutomessagesCommand(config, automessages));
+        commands.add(new DanithingsCommand(config, automessages, Collections.unmodifiableList(commands)));
     }
 
     public void register(Commands registrar) {
         for (Command command : commands) {
-            registrar.register(command.build(), command.getDescription());
+            registrar.register(command.build(), command.getDescription(), command.getAliases());
         }
     }
 }

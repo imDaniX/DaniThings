@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers.hottouch;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.Configurable;
 import me.imdanix.things.events.PlayerDamageEntityEvent;
 import me.imdanix.things.modifiers.Modifier;
@@ -39,8 +40,8 @@ public class HotTouchModifier extends Modifier implements Scalable {
     private int fireMobs;
     private boolean percentUsage;
 
-    public HotTouchModifier() {
-        super("hot_touch");
+    public HotTouchModifier(DaniThings plugin) {
+        super(plugin, "hot_touch");
     }
 
     @Override

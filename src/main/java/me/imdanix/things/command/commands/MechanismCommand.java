@@ -49,18 +49,18 @@ public class MechanismCommand extends Command {
             return failed(sender, FailInfo.EMPTY_HAND);
         }
         if (!Mechanisms.isMechanismBlock(item.getType())) {
-            sender.sendMessage(clr("&c&lОшибка>&f Возьмите раздатчик или выбрасыватель в основную руку."));
+            sender.sendMessage(clr("&c&lОшибка>&r Возьмите раздатчик или выбрасыватель в основную руку."));
             return 0;
         }
 
         if (Boolean.TRUE.equals(item.getPersistentDataContainer().get(key, PersistentDataType.BOOLEAN))) {
-            sender.sendMessage(clr("&bMechanisms>&f Предмет уже помечен как &e" + type + "&f."));
+            sender.sendMessage(clr("&b&lMechanisms>&r Предмет уже помечен как &e" + type + "&f."));
             return 0;
         }
 
         item.editPersistentDataContainer(pdc -> pdc.set(key, PersistentDataType.BOOLEAN, true));
         player.getInventory().setItemInMainHand(item);
-        sender.sendMessage(clr("&bMechanisms>&f Предмет помечен как &a" + type + "&f."));
+        sender.sendMessage(clr("&b&lMechanisms>&r Предмет помечен как &a" + type + "&f."));
         return SINGLE_SUCCESS;
     }
 }

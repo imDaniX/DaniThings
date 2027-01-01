@@ -18,9 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Mechanisms {
-    public static final NamespacedKey PIPE_PUMP_KEY = new NamespacedKey(DaniThings.PLUGIN, "pipe_pump");
-    public static final NamespacedKey FILTER_KEY = new NamespacedKey(DaniThings.PLUGIN, "filter");
-    public static final NamespacedKey FILTER_ITEMS_KEY = new NamespacedKey(DaniThings.PLUGIN, "filter_items");
+    public static final NamespacedKey PIPE_PUMP_KEY = new NamespacedKey(DaniThings.NAMESPACE, "pipe_pump");
+    public static final NamespacedKey FILTER_KEY = new NamespacedKey(DaniThings.NAMESPACE, "filter");
+    public static final NamespacedKey FILTER_ITEMS_KEY = new NamespacedKey(DaniThings.NAMESPACE, "filter_items");
 
     private Mechanisms() { }
 

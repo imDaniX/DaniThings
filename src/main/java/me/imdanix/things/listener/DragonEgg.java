@@ -31,12 +31,13 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class DragonEgg extends ConfigurableListener {
-
+    private final DaniThings plugin;
     private double dragonEgg;
     private String eggSuccess, eggFail;
 
-    public DragonEgg() {
-        super("things.dragon_egg");
+    public DragonEgg(DaniThings plugin) {
+        super(plugin, "things.dragon_egg");
+        this.plugin = plugin;
     }
 
     @Override
@@ -50,7 +51,7 @@ public class DragonEgg extends ConfigurableListener {
     public void onDragonKill(EntityDeathEvent event) {
         World world = event.getEntity().getWorld();
         if (event.getEntityType() == EntityType.ENDER_DRAGON && dragonEgg > 0) {
-            Bukkit.getScheduler().runTaskLater(DaniThings.PLUGIN, () -> {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (Rnd.nextDouble() < dragonEgg) {
                     world.getBlockAt(0, 100, 0).setType(Material.DRAGON_EGG);
                     Utils.broadcast(eggSuccess);

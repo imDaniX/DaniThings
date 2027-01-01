@@ -17,8 +17,8 @@
 
 package me.imdanix.things.configuration;
 
-import me.imdanix.things.DaniThings;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
@@ -28,27 +28,29 @@ import java.util.Map;
 import java.util.logging.Level;
 
 public class SimpleConfiguration {
+    private final JavaPlugin plugin;
     private final Map<String, Configurable> configurableObjects;
     private final File file;
 
     private YamlConfiguration yml;
 
-    public SimpleConfiguration(String name) {
-        this(name, true);
+    public SimpleConfiguration(JavaPlugin plugin, String name) {
+        this(plugin, name, true);
     }
 
-    public SimpleConfiguration(String name, boolean resource) {
+    public SimpleConfiguration(JavaPlugin plugin, String name, boolean resource) {
+        this.plugin = plugin;
         configurableObjects = new HashMap<>();
-        file = new File(DaniThings.PLUGIN.getDataFolder(), name + ".yml");
+        file = new File(plugin.getDataFolder(), name + ".yml");
         if (!file.exists()) {
             if (resource) {
-                DaniThings.PLUGIN.saveResource(name + ".yml", false);
+                plugin.saveResource(name + ".yml", false);
             } else {
                 try {
                     Files.createDirectories(file.getParentFile().toPath());
                     Files.createFile(file.toPath());
                 } catch (IOException e) {
-                    DaniThings.PLUGIN.getLogger().log(Level.SEVERE, "Failed to create " + file, e);
+                    plugin.getLogger().log(Level.SEVERE, "Failed to create " + file, e);
                 }
             }
         }
@@ -63,7 +65,7 @@ public class SimpleConfiguration {
         try {
             yml.save(file);
         } catch (IOException e) {
-            DaniThings.PLUGIN.getLogger().log(Level.SEVERE, "Failed to save " + file, e);
+            plugin.getLogger().log(Level.SEVERE, "Failed to save " + file, e);
         }
     }
 
@@ -72,7 +74,7 @@ public class SimpleConfiguration {
             yml = YamlConfiguration.loadConfiguration(file);
             loadConfigurables();
         } catch (Exception e) {
-            DaniThings.PLUGIN.getLogger().log(Level.SEVERE, "Failed to reload " + file, e);
+            plugin.getLogger().log(Level.SEVERE, "Failed to reload " + file, e);
         }
     }
 

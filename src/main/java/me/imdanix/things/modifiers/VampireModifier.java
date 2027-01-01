@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.events.PlayerDamageEntityEvent;
 import me.imdanix.things.utils.Rnd;
 import org.bukkit.Tag;
@@ -38,8 +39,8 @@ public class VampireModifier extends Modifier {
     private String modifier;
     private double chance, minDamage, heal;
 
-    public VampireModifier() {
-        super("vampire");
+    public VampireModifier(DaniThings plugin) {
+        super(plugin, "vampire");
     }
 
     @Override

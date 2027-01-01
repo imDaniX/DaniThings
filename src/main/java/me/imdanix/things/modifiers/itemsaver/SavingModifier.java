@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers.itemsaver;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.modifiers.Modifier;
 import me.imdanix.things.modifiers.Scalable;
 import me.imdanix.things.utils.Rnd;
@@ -37,12 +38,12 @@ import static me.imdanix.things.utils.Utils.*;
 
 public class SavingModifier extends Modifier implements Scalable {
 
-    private static final Map<UUID, Set<SavedItem>> players = new HashMap<>();
+    private final Map<UUID, Set<SavedItem>> players = new HashMap<>();
     private String modifier, replacedModifier;
     private boolean percentUsage;
 
-    public SavingModifier() {
-        super("item_saver");
+    public SavingModifier(DaniThings plugin) {
+        super(plugin, "item_saver");
     }
 
     @Override

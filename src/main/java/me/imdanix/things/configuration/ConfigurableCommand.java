@@ -17,12 +17,11 @@
 
 package me.imdanix.things.configuration;
 
-import me.imdanix.things.DaniThings;
 import me.imdanix.things.command.Command;
 
 public abstract class ConfigurableCommand extends Command implements Configurable {
-    public ConfigurableCommand(String id, String description) {
-        super(id, description);
-        DaniThings.config.register("commands." + id, this);
+    public ConfigurableCommand(SimpleConfiguration config, String id, String description, String... aliases) {
+        super(id, description, aliases);
+        config.register("commands." + id, this);
     }
 }

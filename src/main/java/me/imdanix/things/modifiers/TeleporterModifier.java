@@ -48,16 +48,16 @@ import java.util.Map;
 import java.util.UUID;
 
 public class TeleporterModifier extends Modifier implements Scalable {
-    private final NamespacedKey SIZE = new NamespacedKey(DaniThings.PLUGIN, "teleporter-size");
-    private final NamespacedKey TP_UUID = new NamespacedKey(DaniThings.PLUGIN, "teleporter-uuid");
+    private static final NamespacedKey SIZE = new NamespacedKey(DaniThings.NAMESPACE, "teleporter-size");
+    private static final NamespacedKey TP_UUID = new NamespacedKey(DaniThings.NAMESPACE, "teleporter-uuid");
     private final SimpleConfiguration locationsCfg;
     private final Map<UUID, Location> locations;
     private final ItemStack matter;
     private String usedModifier, modifier, unusedModifier;
 
-    public TeleporterModifier() {
-        super("teleporter");
-        locationsCfg = new SimpleConfiguration("teleporter", false);
+    public TeleporterModifier(DaniThings plugin) {
+        super(plugin, "teleporter");
+        locationsCfg = new SimpleConfiguration(plugin, "teleporter", false);
         locations = new HashMap<>();
 
         matter = new ItemStack(Material.PURPLE_DYE);

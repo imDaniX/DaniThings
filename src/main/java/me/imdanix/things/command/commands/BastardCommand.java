@@ -26,6 +26,7 @@ import io.papermc.paper.command.brigadier.Commands;
 import me.imdanix.things.command.Command;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.configuration.ConfigurableCommand;
+import me.imdanix.things.configuration.SimpleConfiguration;
 import me.imdanix.things.listener.Bastard;
 import me.imdanix.things.utils.Utils;
 import org.bukkit.Bukkit;
@@ -52,8 +53,8 @@ public class BastardCommand extends ConfigurableCommand {
     private List<String> commands, location, locationCommands;
     private String broadcast, broadcastReason;
 
-    public BastardCommand() {
-        super("bastard", "&a/bastard <игрок> &7- Посмотреть где находится игрок на данный момент.");
+    public BastardCommand(SimpleConfiguration config) {
+        super(config, "bastard", "&a/bastard <игрок> &7- Посмотреть где находится игрок на данный момент.");
     }
 
     @Override
@@ -90,7 +91,7 @@ public class BastardCommand extends ConfigurableCommand {
             return failed(sender, FailInfo.OFFLINE_PLAYER);
         }
         if (!Bastard.isBastard(p)) {
-            sender.sendMessage(clr("&cОшибка>&f Данный игрок не является бастардом!"));
+            sender.sendMessage(clr("&c&lОшибка>&r Данный игрок не является бастардом!"));
             sender.sendMessage(getDescription());
             return 0;
         }
@@ -124,7 +125,7 @@ public class BastardCommand extends ConfigurableCommand {
         int hours = IntegerArgumentType.getInteger(ctx, "hours");
         Player p = Bukkit.getPlayerExact(targetName);
         if (p == null) {
-            sender.sendMessage(clr("&cПредупреждение>&f Данный игрок в настоящее время оффлайн."));
+            sender.sendMessage(clr("&c&lПредупреждение>&r Данный игрок в настоящее время оффлайн."));
         }
         String name = p == null ? targetName : p.getName();
         String hoursText = Integer.toString(hours);

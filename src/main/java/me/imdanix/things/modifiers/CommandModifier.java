@@ -1,6 +1,7 @@
 package me.imdanix.things.modifiers;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import me.imdanix.things.DaniThings;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
@@ -22,8 +23,8 @@ public class CommandModifier extends Modifier {
     private Map<String, Entry> byId = Map.of();
     private Map<String, Entry> byLore = Map.of();
 
-    public CommandModifier() {
-        super("command");
+    public CommandModifier(DaniThings plugin) {
+        super(plugin, "command");
     }
 
     @Override

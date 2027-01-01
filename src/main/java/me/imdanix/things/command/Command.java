@@ -28,6 +28,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
@@ -37,14 +38,20 @@ public abstract class Command {
     protected static final int SINGLE_SUCCESS = com.mojang.brigadier.Command.SINGLE_SUCCESS;
     private final String id;
     private final String description;
+    private final List<String> aliases;
 
-    public Command(String id, String description) {
+    public Command(String id, String description, String... aliases) {
         this.id = id;
         this.description = clr(description);
+        this.aliases = List.of(aliases);
     }
 
     public String getDescription() {
         return description;
+    }
+
+    public List<String> getAliases() {
+        return aliases;
     }
 
     public boolean canUse(CommandSender sender) {

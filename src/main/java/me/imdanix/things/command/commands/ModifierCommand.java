@@ -35,14 +35,18 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.ToIntBiFunction;
 
 import static me.imdanix.things.utils.Utils.clr;
 
 public class ModifierCommand extends Command {
-    public ModifierCommand() {
+    private final Map<String, Modifier> modifiers;
+
+    public ModifierCommand(Map<String, Modifier> modifiers) {
         super("modifier", "&a/modifier <модификатор> [шанс] &7- Применить &eмодификатор&7 с определенным &eшансом&7&o(если возможно)&7 к предмету в руке.");
+        this.modifiers = modifiers;
     }
 
     @Override
@@ -51,11 +55,11 @@ public class ModifierCommand extends Command {
                 .executes(ctx -> {
                     CommandSender sender = ctx.getSource().getSender();
                     sender.sendMessage(getDescription());
-                    sender.sendMessage(clr("&aСписок модификаторов:&f ") + String.join(", ", Modifier.modifiers.keySet()));
+                    sender.sendMessage(clr("&aСписок модификаторов:&f ") + String.join(", ", modifiers.keySet()));
                     return SINGLE_SUCCESS;
                 });
 
-        Modifier.modifiers.forEach((id, mod) -> root.then(buildModifier(id, mod)));
+        modifiers.forEach((id, mod) -> root.then(buildModifier(id, mod)));
         return root.build();
     }
 

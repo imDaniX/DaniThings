@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers.spawnerpicking;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.Configurable;
 import me.imdanix.things.modifiers.Modifier;
 import org.bukkit.Material;
@@ -43,8 +44,8 @@ public class SpawnerPickModifier extends Modifier {
     private String modifier;
     private boolean oneUse;
 
-    public SpawnerPickModifier() {
-        super("spawner_pick");
+    public SpawnerPickModifier(DaniThings plugin) {
+        super(plugin, "spawner_pick");
     }
 
     @Override

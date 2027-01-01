@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.ConfigurableListener;
 import me.imdanix.things.utils.Utils;
 import org.bukkit.configuration.ConfigurationSection;
@@ -24,18 +25,19 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public abstract class Modifier extends ConfigurableListener {
-
+    private final String id;
     private boolean enabled;
-    public static Map<String, Modifier> modifiers = new HashMap<>();
 
-    public Modifier(String id) {
-        super("modifiers." + id);
-        modifiers.put(id, this);
+    public Modifier(DaniThings plugin, String id) {
+        super(plugin, "modifiers." + id);
+        this.id = id;
+    }
+
+    public String getId() {
+        return id;
     }
 
     @Override

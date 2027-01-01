@@ -26,6 +26,7 @@ import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import me.imdanix.things.command.FailInfo;
 import me.imdanix.things.configuration.ConfigurableCommand;
+import me.imdanix.things.configuration.SimpleConfiguration;
 import me.imdanix.things.hooks.Hooks;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -39,8 +40,8 @@ import static me.imdanix.things.utils.Utils.clr;
 public class StatsCommand extends ConfigurableCommand {
     private List<String> stats;
 
-    public StatsCommand() {
-        super("stats", "&a/stats [игрок] &7- Узнать статистику свою или &eигрока");
+    public StatsCommand(SimpleConfiguration config) {
+        super(config, "stats", "&a/stats [игрок] &7- Узнать статистику свою или &eигрока");
     }
 
     @Override

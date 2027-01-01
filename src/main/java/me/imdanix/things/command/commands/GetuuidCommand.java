@@ -52,7 +52,7 @@ public class GetuuidCommand extends Command {
         CommandSender sender = ctx.getSource().getSender();
         String id = getUUID(StringArgumentType.getString(ctx, "player")).toString();
         if (sender instanceof Player) {
-            sender.sendMessage(clr("&bGetUUID> &fНажмите &eшифт+лкм&f по надписи ниже, чтобы ввести её в чат"));
+            sender.sendMessage(clr("&b&lGetUUID>&r Нажмите &eшифт+лкм&f по надписи ниже, чтобы ввести её в чат"));
             sender.sendMessage(Component.text(id).insertion(id));
         } else {
             sender.sendMessage(id);

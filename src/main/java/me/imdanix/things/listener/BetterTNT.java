@@ -17,6 +17,7 @@
 
 package me.imdanix.things.listener;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.Configurable;
 import me.imdanix.things.configuration.ConfigurableListener;
 import org.bukkit.Material;
@@ -36,8 +37,8 @@ public class BetterTNT extends ConfigurableListener {
     private final Map<String, TNTProfile> profiles;
     private TNTProfile defProfile;
 
-    public BetterTNT() {
-        super("things.better-explosion");
+    public BetterTNT(DaniThings plugin) {
+        super(plugin, "things.better-explosion");
         profiles = new HashMap<>();
     }
 

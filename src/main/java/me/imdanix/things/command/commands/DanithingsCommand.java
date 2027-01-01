@@ -20,8 +20,9 @@ package me.imdanix.things.command.commands;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
-import me.imdanix.things.DaniThings;
+import me.imdanix.things.Automessages;
 import me.imdanix.things.command.Command;
+import me.imdanix.things.configuration.SimpleConfiguration;
 import org.bukkit.command.CommandSender;
 
 import java.util.List;
@@ -32,10 +33,18 @@ public class DanithingsCommand extends Command {
     private static final String HEADER = clr("&6DaniThings by imDaniX just for fun.");
     private static final String RELOAD_INFO = clr("&a/danithings reload &7- Перезагрузить файл конфигураций.");
 
+    private final SimpleConfiguration config;
+    private final Automessages automessages;
     private final List<Command> commands;
 
-    public DanithingsCommand(List<Command> commands) {
+    public DanithingsCommand(
+            SimpleConfiguration config,
+            Automessages automessages,
+            List<Command> commands
+    ) {
         super("danithings", "&a/danithings &7- Открыть список команд плагина.");
+        this.config = config;
+        this.automessages = automessages;
         this.commands = commands;
     }
 
@@ -58,8 +67,9 @@ public class DanithingsCommand extends Command {
                 .then(Commands.literal("reload")
                         .requires(source -> source.getSender().hasPermission("danithings.command.reload"))
                         .executes(ctx -> {
-                            DaniThings.config.reloadConfig();
-                            ctx.getSource().getSender().sendMessage(clr("&bDaniThings>&f Плагин был &aуспешно&f перезагружен."));
+                            config.reloadConfig();
+                            automessages.reload();
+                            ctx.getSource().getSender().sendMessage(clr("&b&lDaniThings>&r Плагин был &aуспешно&f перезагружен."));
                             return SINGLE_SUCCESS;
                         }))
                 .build();

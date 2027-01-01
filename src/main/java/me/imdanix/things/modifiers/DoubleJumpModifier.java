@@ -48,10 +48,10 @@ public class DoubleJumpModifier extends Modifier {
     private final Map<UUID, Long> lastJumps = new HashMap<>();
     private String modifier;
 
-    public DoubleJumpModifier() {
-        super("double_jump");
+    public DoubleJumpModifier(DaniThings plugin) {
+        super(plugin, "double_jump");
         wearing = new HashSet<>();
-        Bukkit.getScheduler().scheduleSyncRepeatingTask(DaniThings.PLUGIN, () -> {
+        Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, () -> {
             if (!isEnabled()) return;
             Iterator<UUID> iter = wearing.iterator();
             while (iter.hasNext()) {

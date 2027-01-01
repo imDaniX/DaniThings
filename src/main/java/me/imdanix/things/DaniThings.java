@@ -35,36 +35,50 @@ import org.bukkit.World;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public final class DaniThings extends JavaPlugin {
-    public static JavaPlugin PLUGIN;
-    public static SimpleConfiguration config;
+    public static final String NAMESPACE = "danithings";
+
+    private SimpleConfiguration config;
+
+    public SimpleConfiguration config() {
+        return config;
+    }
 
     @Override
     public void onEnable() {
-        DaniThings.PLUGIN = this;
-        config = new SimpleConfiguration("config");
+        config = new SimpleConfiguration(this, "config");
+        Automessages automessages = new Automessages(this);
 
-        CommandManager cmd = new CommandManager();
+        new Bastard(this);
+        new Things(this);
+        new DragonEgg(this);
+        new HardElytras(this);
+        new BetterTNT(this);
+        new MechanismListener(this);
+
+        Map<String, Modifier> modifiers = new LinkedHashMap<>();
+        for (Modifier modifier : Arrays.asList(
+                new SavingModifier(this),
+                new SpawnerPickModifier(this),
+                new ChancedDurabilityModifier(this),
+                new ExpWithdrawModifier(this),
+                new VampireModifier(this),
+                new HotTouchModifier(this),
+                new NoFallModifier(this),
+                new TeleporterModifier(this),
+                new DoubleJumpModifier(this),
+                new CommandModifier(this)
+        )) {
+            modifiers.put(modifier.getId(), modifier);
+        }
+
+        CommandManager cmd = new CommandManager(this, automessages, Collections.unmodifiableMap(modifiers));
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> cmd.register(event.registrar()));
-
-        new Bastard();
-        new Things();
-        new DragonEgg();
-
-        new HardElytras();
-
-        new BetterTNT();
-        new MechanismListener();
-        new SavingModifier();
-        new SpawnerPickModifier();
-        new ChancedDurabilityModifier();
-        new ExpWithdrawModifier();
-        new VampireModifier();
-        new HotTouchModifier();
-        new NoFallModifier();
-        new TeleporterModifier();
-        new DoubleJumpModifier();
-        new CommandModifier();
 
         config.loadConfigurables();
 

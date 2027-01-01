@@ -1,0 +1,101 @@
+# InkyMessage format: https://github.com/GlowingInk/InkyMessage
+# Worlds not listed under 'worlds' use '_default_'. Leave a world section empty ({}) to disable automessages there.
+enabled: true
+# Delay between messages in seconds
+interval: 1800
+# Pick messages in random order instead of sequentially
+random: true
+
+# Reusable InkyMessage placeholders referenced as &{name}
+placeholders:
+  header: "                        &9&lＵＳＵＡＬ&f&lＷＯＲＬＤ&7&l.ＦＵＮ"
+  header-hard: "                        &c&lＵＳＵＡＬ&f&lＷＯＲＬＤ&7&l.ＦＵＮ"
+
+worlds:
+  _default_:
+    telegram:
+      - "&(click:url https://t.me/usualworld)(hover:text [&b&l« &3&l! &b&l» &fЧто увидишь&{newline}&3&l* &fТолько свежие новости!&{newline}&3&l* &fВажная информация!&{newline}&3&l* &fПризы (возможно)!])["
+      - "&{header}"
+      - "        &fПодпишись на новости сервера: &9&ot.me/usualworld"
+      - "                &fКликни, чтобы перейти по ссылке."
+      - "]"
+    chess:
+      - "&(click:suggest /minechess join main)(hover:text [&eИграй и выигрывай!&{newline}&fПравила на &9&o/warp chess])["
+      - "&{header}"
+      - "        &fИграй в &9&oшахматы&f с друзьями прямо на сервере!"
+      - "               &fПрисоединяйся: &9&o/minechess join main"
+      - "]"
+    donate:
+      - "&(click:url https://usualw.trademc.org/)(hover:text [&dПомоги серверу развиваться &6:3])["
+      - "&{header}"
+      - "             &fПоддержать сервер: &9&ousualw.trademc.org"
+      - "                &fКликни, чтобы перейти по ссылке."
+      - "]"
+    map:
+      - "&(click:url https://usualworld.fun/map/)["
+      - "&{header}"
+      - "           &fОнлайн карта сервера: &9&ousualworld.fun/map"
+      - "                &fКликни, чтобы перейти по ссылке."
+      - "]"
+    rg-pvp:
+      - "&(hover:text [&eЕсли будет использовано как ловушка, то наказание :3])["
+      - "&{header}"
+      - "         &fВы можете &9&oвключить&f ПвП в собственном доме!"
+      - "                 &fВведите &9&o/rg f название pvp allow"
+      - "]"
+    skin:
+      - "&(hover:text [&e:3])["
+      - "&{header}"
+      - "          &fНадоел скин? Смените его в любой момент!"
+      - "       &fВведите &[&9&o/skin ник](click:suggest /skin )&f без каких-либо перезаходов."
+      - "]"
+    shops:
+      - "&(hover:text [&eУдачных покупок!])["
+      - "&{header}"
+      - "      &fНа &[&9&o/shops](click:suggest /shops)&f можно продать/купить вещи у &9&oигроков&f!"
+      - "       &fТам же можно арендовать участок под магазин!"
+      - "]"
+    chat-games:
+      - "&(hover:text [&eВыигрывай призы!])["
+      - "&{header}"
+      - "  &fОтключить &9&oЧат Игры&f можно командой &[&9&o/chatgames toggle](click:suggest /chatgames toggle)"
+      - "                               &fНо зачем? :)"
+      - "]"
+    automsg:
+      - ""
+      - "&{header}"
+      - "    &fОтключить автосообщения можно командой &[&9&o/automsg](click:suggest /automsg)&f."
+      - "          &fПовторный ввод команды включит их снова."
+      - ""
+
+  World2:
+    telegram:
+      - "&(click:url https://t.me/usualworld)(hover:text [&c&l« &4&l! &c&l» &fЧто увидишь&{newline}&4&l* &fТолько свежие новости!&{newline}&4&l* &fВажная информация!&{newline}&4&l* &fПризы (возможно)!])["
+      - "&{header-hard}"
+      - "        &fПодпишись на новости сервера: &c&ot.me/usualworld"
+      - "                &fКликни, чтобы перейти по ссылке."
+      - "]"
+    event:
+      - ""
+      - "&{header-hard}"
+      - "      &fЭтот мир предназначен для проведения &c&oсобытий&f."
+      - "       &fЗдесь действует режим &c&oповышенной сложности&f."
+      - ""
+    teleport:
+      - ""
+      - "&{header-hard}"
+      - "        &fВ этом мире отключены команды телепортации."
+      - "     &fДля перемещения доступна только команда &[&c&o/spawn](click:suggest /spawn)&f."
+      - ""
+    spawn:
+      - ""
+      - "&{header-hard}"
+      - "          &fНа точке появления доступна команда &[&c&o/rtp](click:suggest /rtp)&f."
+      - "       &fТам же находится пушка для полёта на &c&oэлитрах&f."
+      - ""
+    automsg:
+      - ""
+      - "&{header-hard}"
+      - "    &fОтключить автосообщения можно командой &[&c&o/automsg](click:suggest /automsg)&f."
+      - "          &fПовторный ввод команды включит их снова."
+      - ""

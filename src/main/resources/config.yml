@@ -15,25 +15,28 @@ commands:
       - 'lp user {player} parent addtemp bastard {hours}h'
     # location - will be shown on /bastard <player>; multiply lines can be used
     location:
-      - '&bBastard>&f Игрок &e{player}&f сейчас находится на координатах &e{x}&f, &e{y}&f, &e{z}&f в мире&e {world}&f.'
+      - '&b&lBastard>&r Игрок &e{player}&f сейчас находится на координатах &e{x}&f, &e{y}&f, &e{z}&f в мире&e {world}&f.'
     # location_commands - these commands will be fired from console on /bastard <player>
     # placeholders: {player}, {sender}, {x}, {y}, {z}, {world}
     location_commands: []
     # broadcast - message on giving bastard; use '' instead of text to disable
-    broadcast: '&cНаказание>&f Игрок &e{player}&f стал бастардом на &e{hours} часов&f.'
+    broadcast: '&c&lНаказание>&r Игрок &e{player}&f стал бастардом на &e{hours} часов&f.'
     # broadcast_reason - same as above but with reason
-    broadcast_reason: '&cНаказание>&f Игрок &e{player}&f стал бастардом на &e{hours} часов&f по причине:&e {reason}'
+    broadcast_reason: '&c&lНаказание>&r Игрок &e{player}&f стал бастардом на &e{hours} часов&f по причине:&e {reason}'
   map:
     # url - link to the webmap; placeholders: {world}, {x}, {y}, {z}
     url: 'https://usualworld.fun/map/#{world}:{x}:{y}:{z}:100:0:0:0:0:perspective'
     # message - placeholders: {url}, {world}, {x}, {y}, {z}
-    message: '&b&lКарта>&f {url}'
+    message: '&b&lКарта>&r {url}'
     # restricted_message - sent when player is in a restricted world
-    restricted_message: '&c&lОшибка>&f Карта недоступна в этом мире.'
+    restricted_message: '&c&lОшибка>&r Карта недоступна в этом мире.'
     # whitelist - if true, only listed worlds are allowed; if false, listed worlds are blocked
     whitelist: true
     worlds:
       - World
+  automessages:
+    enabled: '&b&lАвтосообщения>&r Показ автосообщений &aвключен&f.'
+    disabled: '&b&lАвтосообщения>&r Показ автосообщений &cвыключен&f.'
 
 things:
   # Cancels damage by firework - some players are using it for kill mobs and players

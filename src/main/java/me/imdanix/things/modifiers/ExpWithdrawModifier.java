@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers;
 
+import me.imdanix.things.DaniThings;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -34,8 +35,8 @@ public class ExpWithdrawModifier extends Modifier {
     private String modifier;
     private int minLevel;
 
-    public ExpWithdrawModifier() {
-        super("exp_withdraw");
+    public ExpWithdrawModifier(DaniThings plugin) {
+        super(plugin, "exp_withdraw");
     }
 
     @Override

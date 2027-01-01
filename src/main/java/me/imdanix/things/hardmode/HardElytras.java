@@ -17,6 +17,7 @@
 
 package me.imdanix.things.hardmode;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.configuration.ConfigurableListener;
 import me.imdanix.things.utils.Rnd;
 import me.imdanix.things.utils.Utils;
@@ -44,8 +45,8 @@ public class HardElytras extends ConfigurableListener {
     private boolean enabled;
     private final Map<String, String> messages;
 
-    public HardElytras() {
-        super("hardmode.elytras");
+    public HardElytras(DaniThings plugin) {
+        super(plugin, "hardmode.elytras");
         messages = new HashMap<>();
     }
 

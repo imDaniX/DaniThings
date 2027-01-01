@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers;
 
+import me.imdanix.things.DaniThings;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -35,8 +36,8 @@ public class NoFallModifier extends Modifier implements Scalable {
     private EquipmentSlot slot;
     private String modifier, replacedModifier;
 
-    public NoFallModifier() {
-        super("no_fall");
+    public NoFallModifier(DaniThings plugin) {
+        super(plugin, "no_fall");
     }
 
     @Override

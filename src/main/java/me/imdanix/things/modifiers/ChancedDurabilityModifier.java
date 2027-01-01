@@ -17,6 +17,7 @@
 
 package me.imdanix.things.modifiers;
 
+import me.imdanix.things.DaniThings;
 import me.imdanix.things.utils.Rnd;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.EventHandler;
@@ -31,8 +32,8 @@ public class ChancedDurabilityModifier extends Modifier implements Scalable {
 
     private String modifier, replacedModifier;
 
-    public ChancedDurabilityModifier() {
-        super("chanced_durability");
+    public ChancedDurabilityModifier(DaniThings plugin) {
+        super(plugin, "chanced_durability");
     }
 
     @Override
